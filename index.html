@@ -1,0 +1,1766 @@
+<!DOCTYPE html>
+<html lang="id" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Permainan Merapikan Ruangan - Bahasa Arab | MIS Syekh Magelung Sakti</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Amiri & Scheherazade New (Arab), Plus Jakarta Sans (Latin) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        arabic: ['"Scheherazade New"', '"Amiri"', 'serif'],
+                        amiri: ['"Amiri"', 'serif'],
+                    },
+                    colors: {
+                        madrasah: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        },
+                        cream: '#fdfbf7'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #fdfbf7;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+        .arabic-text {
+            font-family: 'Scheherazade New', 'Amiri', serif;
+            direction: rtl;
+            line-height: 1.85;
+        }
+        .arabic-title {
+            font-family: 'Amiri', serif;
+            direction: rtl;
+            line-height: 1.7;
+        }
+
+        /* Animasi Perpindahan Benda Smooth di SVG */
+        .movable-item {
+            transition: transform 0.9s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease;
+            cursor: pointer;
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+        .movable-item:hover {
+            filter: drop-shadow(0 0 10px rgba(245, 158, 11, 0.95));
+        }
+        .item-selected {
+            filter: drop-shadow(0 0 15px rgba(16, 185, 129, 1)) !important;
+        }
+        .item-tidy {
+            cursor: pointer;
+        }
+
+        /* Animasi Goyang (Shake) saat jawaban salah */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            15%, 55%, 85% { transform: translateX(-8px); }
+            35%, 70% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.48s ease-in-out;
+        }
+
+        /* Animasi Bintang/Konfeti */
+        @keyframes confetti-fall {
+            0% { transform: translateY(-20px) rotate(0deg) scale(1); opacity: 1; }
+            100% { transform: translateY(360px) rotate(540deg) scale(0.4); opacity: 0; }
+        }
+        .confetti-piece {
+            position: absolute;
+            top: 0;
+            pointer-events: none;
+            animation: confetti-fall 1.6s ease-out forwards;
+            z-index: 50;
+        }
+
+        /* Animasi Denyut Indikator Benda Berantakan */
+        @keyframes pulse-badge {
+            0%, 100% { transform: scale(1); opacity: 0.95; }
+            50% { transform: scale(1.25); opacity: 0.65; }
+        }
+        .messy-indicator {
+            animation: pulse-badge 1.5s infinite ease-in-out;
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+
+        /* Gelombang Suara Mikrofon Aktif */
+        @keyframes mic-wave {
+            0%, 100% { transform: scaleY(0.4); }
+            50% { transform: scaleY(1.3); }
+        }
+        .mic-bar {
+            animation: mic-wave 0.7s infinite ease-in-out;
+        }
+        .mic-bar:nth-child(2) { animation-delay: 0.15s; }
+        .mic-bar:nth-child(3) { animation-delay: 0.3s; }
+        .mic-bar:nth-child(4) { animation-delay: 0.45s; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ===================================================================== -->
+    <!-- BANNER DIAGNOSTIK IFRAME / MIKROFON (MUNCUL OTOMATIS JIKA DIBUTUHKAN) -->
+    <!-- ===================================================================== -->
+    <div id="iframe-warning-banner" class="hidden bg-amber-500 text-madrasah-950 px-4 py-2.5 shadow-md">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm font-bold">
+            <div class="flex items-center gap-2">
+                <span class="text-lg">⚠️</span>
+                <span>Aplikasi terbuka di dalam bingkai (iframe/Google Sites). Jika mikrofon tidak merespons, silakan buka di tab penuh!</span>
+            </div>
+            <a id="open-full-tab-link" href="#" target="_blank" rel="noopener noreferrer"
+               class="px-3.5 py-1.5 rounded-xl bg-madrasah-900 hover:bg-madrasah-800 text-white text-xs font-extrabold shadow shrink-0 transition">
+                ↗ Buka di Tab Penuh
+            </a>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- HEADER IDENTITAS MADRASAH & NAVIGASI RUANGAN                          -->
+    <!-- ===================================================================== -->
+    <header class="bg-gradient-to-r from-madrasah-800 via-madrasah-700 to-emerald-600 text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <!-- Identitas Madrasah -->
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-400 text-madrasah-950 flex items-center justify-center text-2xl shadow-md shrink-0 font-bold">
+                        🕌
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-xs font-extrabold uppercase tracking-wider bg-white text-madrasah-900 px-2.5 py-0.5 rounded-full shadow-sm">
+                                MIS SYEKH MAGELUNG SAKTI
+                            </span>
+                            <span class="text-xs font-semibold bg-white/20 px-2.5 py-0.5 rounded-full">
+                                Kabupaten Cirebon • Bahasa Arab Kelas V - Bab 4
+                            </span>
+                        </div>
+                        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight mt-0.5 flex flex-wrap items-center gap-2">
+                            <span>Merapikan Ruang Tamu &amp; Ruang Belajar</span>
+                            <span class="arabic-title text-xl sm:text-2xl font-bold text-amber-200">
+                                (فِي غُرْفَةِ الِاسْتِقْبَالِ وَغُرْفَةِ الْمُذَاكَرَةِ)
+                            </span>
+                        </h1>
+                    </div>
+                </div>
+
+                <!-- Skor, Kontrol Suara & Kamus -->
+                <div class="flex flex-wrap items-center justify-between lg:justify-end gap-2">
+                    <!-- Counter Skor -->
+                    <div class="flex items-center gap-2 bg-madrasah-950/40 px-3.5 py-1.5 rounded-2xl border border-white/20">
+                        <span class="text-base">🏆</span>
+                        <div class="leading-tight">
+                            <span class="block text-[10px] uppercase tracking-wider text-emerald-200 font-bold">Skor Siswa</span>
+                            <span id="score-counter" class="text-sm sm:text-base font-extrabold text-amber-300">0 Poin</span>
+                        </div>
+                    </div>
+
+                    <!-- Toggle Suara (TTS & Efek) -->
+                    <button onclick="toggleAudioMaster()" id="btn-audio-toggle"
+                            class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs sm:text-sm border border-white/20 flex items-center gap-1.5 transition"
+                            title="Aktifkan/Matikan Efek Suara">
+                        <i id="audio-toggle-icon" class="fa-solid fa-volume-high text-amber-300"></i>
+                        <span id="audio-toggle-text" class="hidden sm:inline">Suara Aktif</span>
+                    </button>
+
+                    <!-- Kamus Bantuan -->
+                    <button onclick="toggleDictionaryModal()"
+                            class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-white font-bold text-xs sm:text-sm shadow flex items-center gap-1.5 transition active:scale-95">
+                        <span>📖</span>
+                        <span>Kamus</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bar Pilih Ruangan & Progress Kebersihan -->
+            <div class="mt-3 pt-3 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <!-- Tombol Switch Ruangan -->
+                <div class="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
+                    <button onclick="switchRoom('belajar')" id="btn-room-belajar"
+                            class="flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-white text-madrasah-900 shadow-md whitespace-nowrap transition">
+                        <span>📚</span>
+                        <span>Ruang Belajar (<span class="arabic-text text-base">غُرْفَةُ الْمُذَاكَرَةِ</span>)</span>
+                        <span id="badge-count-belajar" class="bg-amber-400 text-madrasah-950 text-[11px] font-extrabold px-2 py-0.5 rounded-full">0/5</span>
+                    </button>
+                    <button onclick="switchRoom('tamu')" id="btn-room-tamu"
+                            class="flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-madrasah-900/40 text-white hover:bg-white/20 whitespace-nowrap transition">
+                        <span>🛋️</span>
+                        <span>Ruang Tamu (<span class="arabic-text text-base">غُرْفَةُ الِاسْتِقْبَالِ</span>)</span>
+                        <span id="badge-count-tamu" class="bg-white/20 text-white text-[11px] font-extrabold px-2 py-0.5 rounded-full">0/5</span>
+                    </button>
+                </div>
+
+                <!-- Progress Kebersihan Ruangan Aktif & Reset -->
+                <div class="flex items-center justify-between sm:justify-end gap-3 bg-madrasah-900/40 px-4 py-2 rounded-xl border border-white/15">
+                    <span class="text-xs font-bold text-emerald-100 whitespace-nowrap">Kerapian:</span>
+                    <div class="w-28 sm:w-40 h-3 bg-madrasah-950/60 rounded-full overflow-hidden p-0.5">
+                        <div id="cleanliness-bar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-400 rounded-full transition-all duration-500" style="width: 0%;"></div>
+                    </div>
+                    <span id="cleanliness-pct" class="text-xs font-extrabold text-amber-300 w-9 text-right">0%</span>
+                    <button onclick="resetCurrentRoom()" title="Ulangi Ruangan Ini"
+                            class="ml-1 px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold flex items-center gap-1 transition">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span>Reset</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- KONTEN UTAMA: VISUAL RUANGAN & PANEL PERINTAH BAHASA ARAB             -->
+    <!-- ===================================================================== -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- KOLOM KIRI (7 KOLOM): KANVAS VISUAL RUANGAN INTERAKTIF -->
+            <div class="lg:col-span-7 space-y-3">
+                <div class="bg-white rounded-3xl p-3 sm:p-4 shadow-md border-2 border-emerald-100 relative overflow-hidden" id="stage-wrapper">
+                    <!-- Header Kecil di Atas Gambar -->
+                    <div class="flex items-center justify-between mb-2 px-1">
+                        <div class="flex items-center gap-2">
+                            <span id="room-status-pill" class="px-3 py-1 rounded-full text-xs font-extrabold bg-rose-100 text-rose-700">
+                                ⚠️ Tersisa 5 Benda Berantakan
+                            </span>
+                            <span class="text-xs text-slate-500 hidden sm:inline">Klik benda untuk dengar contoh pelafalan</span>
+                        </div>
+                        <span id="room-arabic-header" class="arabic-text text-xl sm:text-2xl font-bold text-madrasah-800">
+                            غُرْفَةُ الْمُذَاكَرَةِ
+                        </span>
+                    </div>
+
+                    <!-- Kontainer SVG Ilustrasi Ruangan -->
+                    <div id="room-canvas" class="w-full rounded-2xl overflow-hidden border border-slate-200 bg-sky-50 relative">
+                        <!-- SVG Dirender via JavaScript -->
+                    </div>
+
+                    <!-- Kotak Petunjuk Benda yang Diklik (Dengan Tombol Tirukan Suara) -->
+                    <div id="clicked-item-hint" class="mt-3 bg-gradient-to-r from-amber-50 to-emerald-50 border border-amber-200 rounded-2xl p-3 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">👆</span>
+                            <div class="text-xs sm:text-sm text-slate-700">
+                                <p class="font-bold text-slate-900">Klik benda yang berserakan untuk mendengar contoh bacaannya!</p>
+                                <p class="text-slate-500">Sesuai materi Bab 4: sebutkan <strong>nama benda</strong> dan <strong>tempatnya</strong> (contoh: <em>Al-kitābu ‘alar-raffi</em>).</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Daftar Status 5 Benda di Ruangan Aktif -->
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2.5 flex items-center justify-between">
+                        <span>Target Benda yang Harus Dirapikan (Sesuai Modul Ajar Bab 4):</span>
+                        <span class="text-madrasah-700 font-bold">Klik kartu untuk dengar contoh kalimat</span>
+                    </h3>
+                    <div id="items-checklist" class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                        <!-- Checklist 5 benda diisi via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- KOLOM KANAN (5 KOLOM): PANEL PERINTAH BAHASA ARAB & FEEDBACK -->
+            <div class="lg:col-span-5 space-y-4">
+                <!-- Panel Kontrol Perintah -->
+                <div id="command-panel" class="bg-white rounded-3xl p-5 shadow-md border-2 border-emerald-200 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <div>
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider bg-emerald-100 text-madrasah-800 px-2.5 py-0.5 rounded-full">
+                                Selaras Modul Ajar &amp; PPT Bab 4 ✨
+                            </span>
+                            <h2 class="text-lg font-extrabold text-slate-900 mt-1">
+                                Beri Perintah Merapikan Benda!
+                            </h2>
+                        </div>
+                        <span class="text-2xl">🎙️</span>
+                    </div>
+
+                    <!-- Pilih Mode Input Perintah (Mode A: Suara & Ketik | Mode B: Susun Kata Cepat) -->
+                    <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl">
+                        <button onclick="switchInputMode('voice')" id="tab-mode-voice"
+                                class="py-2 px-3 rounded-xl font-bold text-xs sm:text-sm bg-madrasah-600 text-white shadow transition flex items-center justify-center gap-1.5">
+                            <span>🎙️⌨️</span>
+                            <span>Suara &amp; Ketik</span>
+                        </button>
+                        <button onclick="switchInputMode('builder')" id="tab-mode-builder"
+                                class="py-2 px-3 rounded-xl font-bold text-xs sm:text-sm text-slate-700 hover:bg-white/60 transition flex items-center justify-center gap-1.5">
+                            <span>🧩</span>
+                            <span>Susun Kata (Klik)</span>
+                        </button>
+                    </div>
+
+                    <!-- ========================================================= -->
+                    <!-- MODE A: PERINTAH SUARA (CHILD-FRIENDLY) & KETIK           -->
+                    <!-- ========================================================= -->
+                    <div id="panel-mode-voice" class="space-y-4">
+                        <!-- Tombol Mikrofon Utama Besar & Ramah Anak -->
+                        <div class="bg-gradient-to-br from-amber-50 via-orange-50/70 to-emerald-50 border-2 border-amber-300 rounded-2xl p-4 text-center space-y-3">
+                            <button onclick="startVoiceCommand()" id="btn-voice-rec"
+                                    class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-madrasah-950 font-extrabold text-base sm:text-lg shadow-lg shadow-amber-200/80 flex items-center justify-center gap-3 transition transform active:scale-95">
+                                <span class="w-10 h-10 rounded-full bg-white/90 flex items-center justify-center text-amber-600 shadow-sm">
+                                    <i id="mic-main-icon" class="fa-solid fa-microphone text-xl"></i>
+                                </span>
+                                <div class="text-left">
+                                    <span id="voice-btn-label" class="block leading-tight">Klik &amp; Ucapkan Perintah</span>
+                                    <span id="voice-btn-sub" class="block text-[11px] font-semibold text-amber-950/80">Contoh: "Al-kitābu ‘alar-raffi" atau "Al-miṣbāḥu ‘alal-maktabi"</span>
+                                </div>
+                            </button>
+
+                            <!-- Kotak Tangkapan Suara Real-Time (Interim & Final Transcript) -->
+                            <div class="bg-white rounded-xl p-3 border border-amber-200 shadow-inner text-right">
+                                <div class="flex items-center justify-between text-[11px] text-slate-500 mb-1" dir="ltr">
+                                    <span class="font-bold flex items-center gap-1.5">
+                                        <span id="live-status-dot" class="w-2 h-2 rounded-full bg-slate-300"></span>
+                                        <span id="live-status-text">Tangkapan Suara Real-Time:</span>
+                                    </span>
+                                    <!-- Gelombang animasi saat mendengarkan -->
+                                    <div id="mic-wave-bars" class="hidden items-center gap-0.5 h-3">
+                                        <span class="mic-bar w-1 h-3 bg-rose-500 rounded-full"></span>
+                                        <span class="mic-bar w-1 h-3 bg-rose-500 rounded-full"></span>
+                                        <span class="mic-bar w-1 h-3 bg-rose-500 rounded-full"></span>
+                                        <span class="mic-bar w-1 h-3 bg-rose-500 rounded-full"></span>
+                                    </div>
+                                </div>
+                                <p id="live-transcript-display" dir="rtl" class="arabic-text text-xl sm:text-2xl font-bold text-slate-400 min-h-[36px]">
+                                    (Suara Arab yang terdengar akan muncul di sini...)
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Kotak Ketik Manual (Dengan atau Tanpa Harakat) -->
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between">
+                                <label for="arabic-text-input" class="text-xs font-bold text-slate-700">
+                                    Atau Ketik Perintah (Boleh Tanpa Harakat):
+                                </label>
+                                <button onclick="clearTypedInput()" class="text-xs font-bold text-rose-600 hover:underline">
+                                    Bersihkan
+                                </button>
+                            </div>
+                            <input type="text" id="arabic-text-input" dir="rtl"
+                                   placeholder="اُكْتُبْ هُنَا (Contoh: الكتاب على الرف)..."
+                                   onkeydown="if(event.key==='Enter') executeTypedCommand()"
+                                   class="arabic-text w-full text-2xl sm:text-3xl font-bold px-4 py-3 rounded-2xl border-2 border-slate-300 focus:border-madrasah-600 focus:outline-none bg-cream text-slate-900">
+
+                            <button onclick="executeTypedCommand()"
+                                    class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-madrasah-600 to-emerald-500 hover:from-madrasah-700 hover:to-emerald-600 text-white font-extrabold text-base shadow-md flex items-center justify-center gap-3 transition transform active:scale-98">
+                                <span class="arabic-text text-2xl font-bold">جَرِّبْ!</span>
+                                <span>Jalankan Perintah!</span>
+                            </button>
+                        </div>
+
+                        <!-- Bantuan Klik Kata Cepat untuk Kotak Ketik -->
+                        <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                            <span class="block text-[11px] font-bold text-slate-500 mb-1.5">Bantuan Klik Kata Cepat (Solusi Mouse jika mikrofon terkendala):</span>
+                            <div dir="rtl" id="quick-type-chips" class="flex flex-wrap gap-1.5">
+                                <!-- Chip kata cepat diisi via JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ========================================================= -->
+                    <!-- MODE B: SUSUN KATA CEPAT (WORD BUILDER / KLIK MOUSE)      -->
+                    <!-- ========================================================= -->
+                    <div id="panel-mode-builder" class="hidden space-y-4">
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-xs font-bold text-slate-600">Susunan Kalimat Perintahmu (Kanan ➔ Kiri):</span>
+                                <button onclick="clearBuilderWords()" class="text-xs font-bold text-rose-600 hover:underline">
+                                    ↺ Hapus Susunan
+                                </button>
+                            </div>
+                            <div dir="rtl" id="builder-sentence-box"
+                                 class="min-h-[76px] bg-cream border-2 border-dashed border-madrasah-500 rounded-2xl p-3 flex flex-wrap items-center gap-2">
+                                <span class="text-xs text-slate-400 font-sans">Klik kartu kata di bawah (Contoh: اَلْكِتَابُ + عَلَى + الرَّفِّ)...</span>
+                            </div>
+                        </div>
+
+                        <!-- Bank Kartu Kata: 1. Nama Benda -->
+                        <div class="space-y-1.5">
+                            <p class="text-[11px] font-extrabold text-sky-700 uppercase">Langkah 1: Pilih Nama Benda</p>
+                            <div dir="rtl" id="bank-nouns" class="flex flex-wrap gap-2"></div>
+                        </div>
+
+                        <!-- Bank Kartu Kata: 2. Kata Depan Tempat -->
+                        <div class="space-y-1.5">
+                            <p class="text-[11px] font-extrabold text-amber-700 uppercase">Langkah 2: Pilih Kata Tempat</p>
+                            <div dir="rtl" id="bank-preps" class="flex flex-wrap gap-2"></div>
+                        </div>
+
+                        <!-- Bank Kartu Kata: 3. Tujuan Tempat -->
+                        <div class="space-y-1.5">
+                            <p class="text-[11px] font-extrabold text-purple-700 uppercase">Langkah 3: Pilih Tempat Tujuan</p>
+                            <div dir="rtl" id="bank-targets" class="flex flex-wrap gap-2"></div>
+                        </div>
+
+                        <!-- Tombol Eksekusi Mode B -->
+                        <button onclick="executeBuilderCommand()"
+                                class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-madrasah-600 to-emerald-500 hover:from-madrasah-700 hover:to-emerald-600 text-white font-extrabold text-base shadow-lg shadow-emerald-200 flex items-center justify-center gap-3 transition transform active:scale-98">
+                            <span class="arabic-text text-2xl font-bold">جَرِّبْ!</span>
+                            <span>Jalankan Perintah!</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Kotak Umpan Balik (Apresiasi / Coba Lagi + Contoh Suara) -->
+                <div id="feedback-card" class="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-3xl p-5 border-2 border-emerald-200 shadow-sm transition-all">
+                    <div class="flex items-start gap-3.5">
+                        <div id="feedback-emoji" class="text-4xl shrink-0">🌟</div>
+                        <div class="space-y-1.5 flex-grow">
+                            <p id="feedback-arabic" class="arabic-text text-2xl sm:text-3xl font-bold text-madrasah-800">
+                                هَيَّا نُرَتِّبُ الْغُرْفَةَ!
+                            </p>
+                            <h4 id="feedback-title" class="font-extrabold text-base text-slate-900">
+                                Ayo Rapikan Ruangan!
+                            </h4>
+                            <p id="feedback-desc" class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                Tekan tombol mikrofon lalu ucapkan kalimat posisi benda sesuai materi Bab 4 (atau gunakan tab <strong>Susun Kata (Klik)</strong> setelah melafalkan).
+                            </p>
+                            <div id="feedback-action-area" class="pt-1 hidden">
+                                <!-- Tombol dengarkan contoh jika siswa salah -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL APRESIASI PENYELESAIAN RUANGAN (5/5 BENDA RAPI)                 -->
+    <!-- ===================================================================== -->
+    <div id="completion-modal" class="fixed inset-0 z-50 hidden bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 text-center shadow-2xl border-4 border-amber-400 space-y-5 relative overflow-hidden">
+            <div class="text-6xl animate-bounce">🏆</div>
+            <div class="space-y-1">
+                <span class="text-xs font-extrabold uppercase tracking-wider bg-emerald-100 text-madrasah-800 px-3 py-1 rounded-full">
+                    MIS Syekh Magelung Sakti
+                </span>
+                <p class="arabic-text text-3xl sm:text-4xl font-bold text-madrasah-800 pt-2">
+                    مُمْتَازٌ! اَلْغُرْفَةُ نَظِيْفَةٌ وَمُرَتَّبَةٌ!
+                </p>
+                <h3 id="completion-title" class="text-xl sm:text-2xl font-extrabold text-slate-900">
+                    Ruang Belajar Sudah 100% Rapi!
+                </h3>
+            </div>
+
+            <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-xs sm:text-sm text-madrasah-900 space-y-1">
+                <p class="font-extrabold">💚 Nilai Kurikulum Berbasis Cinta (Cinta Lingkungan):</p>
+                <p class="text-slate-700">
+                    "Kebersihan adalah sebagian dari iman (<span class="arabic-text text-base font-bold">النَّظَافَةُ مِنَ الْإِيْمَانِ</span>). Merapikan buku dan alat belajar membuat hati tenang dan ilmu mudah dipahami."
+                </p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+                <button onclick="closeCompletionModalAndSwitch()" id="btn-next-room-modal"
+                        class="px-5 py-3 rounded-2xl bg-madrasah-600 hover:bg-madrasah-700 text-white font-extrabold text-sm shadow-lg transition">
+                    Lanjut ke Ruangan Berikutnya ➔
+                </button>
+                <button onclick="closeCompletionModal()"
+                        class="px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition">
+                    Lihat Hasil Ruangan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL KAMUS BANTUAN CEPAT                                             -->
+    <!-- ===================================================================== -->
+    <div id="dictionary-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-emerald-200 overflow-hidden">
+            <div class="bg-madrasah-800 text-white px-6 py-4 flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-extrabold flex items-center gap-2">
+                        <span>📖 Kamus Bantuan Cepat (Bab 4)</span>
+                        <span class="arabic-text text-2xl text-amber-300">(الْقَامُوْسُ الصَّغِيْرُ)</span>
+                    </h3>
+                    <p class="text-xs text-emerald-100">Klik tombol speaker untuk mendengarkan cara membaca lalu tirukan di mikrofon!</p>
+                </div>
+                <button onclick="toggleDictionaryModal()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/30 flex items-center justify-center text-white font-bold">
+                    ✕
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-6">
+                <div>
+                    <h4 class="text-sm font-extrabold text-amber-800 bg-amber-100 px-3 py-1 rounded-full inline-block mb-3">
+                        1. Kata Depan Tempat (حُرُوْفُ الْجَرِّ وَالظَّرْفُ)
+                    </h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3 flex items-center justify-between">
+                            <div>
+                                <p class="arabic-text text-2xl font-bold text-slate-900">فِي</p>
+                                <p class="text-xs font-bold text-amber-900">Di dalam</p>
+                            </div>
+                            <button onclick="speakArabic('فِي')" class="w-9 h-9 rounded-full bg-amber-400 text-madrasah-950 flex items-center justify-center shadow-sm">
+                                <i class="fa-solid fa-volume-high text-xs"></i>
+                            </button>
+                        </div>
+                        <div class="bg-sky-50/70 border border-sky-200 rounded-2xl p-3 flex items-center justify-between">
+                            <div>
+                                <p class="arabic-text text-2xl font-bold text-slate-900">عَلَى</p>
+                                <p class="text-xs font-bold text-sky-900">Di atas</p>
+                            </div>
+                            <button onclick="speakArabic('عَلَى')" class="w-9 h-9 rounded-full bg-sky-400 text-white flex items-center justify-center shadow-sm">
+                                <i class="fa-solid fa-volume-high text-xs"></i>
+                            </button>
+                        </div>
+                        <div class="bg-purple-50/70 border border-purple-200 rounded-2xl p-3 flex items-center justify-between">
+                            <div>
+                                <p class="arabic-text text-2xl font-bold text-slate-900">بِجَانِبِ</p>
+                                <p class="text-xs font-bold text-purple-900">Di samping</p>
+                            </div>
+                            <button onclick="speakArabic('بِجَانِبِ')" class="w-9 h-9 rounded-full bg-purple-500 text-white flex items-center justify-center shadow-sm">
+                                <i class="fa-solid fa-volume-high text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-sm font-extrabold text-madrasah-800 bg-emerald-100 px-3 py-1 rounded-full inline-block mb-3">
+                        2. Kosakata Ruang Belajar (غُرْفَةُ الْمُذَاكَرَةِ)
+                    </h4>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-sm" id="dict-belajar-grid"></div>
+                </div>
+
+                <div>
+                    <h4 class="text-sm font-extrabold text-sky-800 bg-sky-100 px-3 py-1 rounded-full inline-block mb-3">
+                        3. Kosakata Ruang Tamu (غُرْفَةُ الِاسْتِقْبَالِ)
+                    </h4>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-sm" id="dict-tamu-grid"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-8 py-4 print:block">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-2 text-xs text-slate-500">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-2">
+                <p class="font-bold text-slate-700">Media Permainan Edukatif Bahasa Arab • MIS Syekh Magelung Sakti (Kabupaten Cirebon)</p>
+                <p>Kurikulum Berbasis Cinta • Kebersihan adalah Sebagian dari Iman (النَّظَافَةُ مِنَ الْإِيْمَانِ)</p>
+            </div>
+            <div class="pt-2 border-t border-slate-100 text-center">
+                <p class="text-[11px] sm:text-xs font-semibold text-madrasah-800 tracking-wide">
+                    Media ini dibuat oleh Nasa'i untuk tugas PPG Kemenag 2026
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- LOGIKA JAVASCRIPT APLIKASI (SELARAS MODUL AJAR & PPT BAB 4)           -->
+    <!-- ===================================================================== -->
+    <script>
+        // ---------------------------------------------------------------------
+        // 1. BASIS DATA RUANGAN & KATA KUNCI (SELARAS MODUL AJAR & PPT BAB 4)
+        // ---------------------------------------------------------------------
+        const roomsData = {
+            belajar: {
+                id: 'belajar',
+                nameIndo: 'Ruang Belajar',
+                nameArabic: 'غُرْفَةُ الْمُذَاكَرَةِ',
+                prepositions: [
+                    { arabic: 'عَلَى', indo: 'di atas' },
+                    { arabic: 'فِي', indo: 'di dalam' },
+                    { arabic: 'بِجَانِبِ', indo: 'di samping' }
+                ],
+                targets: [
+                    { arabic: 'الرَّفِّ', indo: 'rak buku' },
+                    { arabic: 'الْمَكْتَبِ', indo: 'meja belajar' },
+                    { arabic: 'الْمِقْلَمَةِ', indo: 'tempat pensil' },
+                    { arabic: 'الْكُرْسِيِّ', indo: 'kursi' }
+                ],
+                items: [
+                    {
+                        id: 'buku',
+                        icon: '📕',
+                        nounArabic: 'اَلْكِتَابُ',
+                        nounIndo: 'Buku',
+                        prepArabic: 'عَلَى',
+                        targetArabic: 'الرَّفِّ',
+                        correctCommand: 'اَلْكِتَابُ عَلَى الرَّفِّ',
+                        meaningIndo: 'Buku di atas rak',
+                        successMsg: 'Buku sudah berpindah rapi ke atas rak buku!',
+                        objectKeywords: ['كتاب', 'الكتاب', 'كتب', 'الكتب'],
+                        locationKeywords: ['رف', 'الرف', 'الرفوف', 'رفوف'],
+                        tidyTransform: 'translate(295px, -172px) rotate(0deg)',
+                        messyHint: 'Buku tergeletak di lantai! Seharusnya di atas rak buku (عَلَى الرَّفِّ).'
+                    },
+                    {
+                        id: 'lampu',
+                        icon: '💡',
+                        nounArabic: 'اَلْمِصْبَاحُ',
+                        nounIndo: 'Lampu',
+                        prepArabic: 'عَلَى',
+                        targetArabic: 'الْمَكْتَبِ',
+                        correctCommand: 'اَلْمِصْبَاحُ عَلَى الْمَكْتَبِ',
+                        meaningIndo: 'Lampu di atas meja',
+                        successMsg: 'Lampu belajar sudah berdiri tegak di atas meja!',
+                        objectKeywords: ['مصباح', 'المصباح', 'لمبة', 'لمبه'],
+                        locationKeywords: ['مكتب', 'المكتب', 'طاولة', 'طاوله'],
+                        tidyTransform: 'translate(-20px, -85px) rotate(0deg)',
+                        messyHint: 'Lampu belajar miring di lantai! Seharusnya di atas meja belajar (عَلَى الْمَكْتَبِ).'
+                    },
+                    {
+                        id: 'pulpen',
+                        icon: '🖊️',
+                        nounArabic: 'اَلْقَلَمُ',
+                        nounIndo: 'Pena / Pulpen',
+                        prepArabic: 'فِي',
+                        targetArabic: 'الْمِقْلَمَةِ',
+                        correctCommand: 'اَلْقَلَمُ فِي الْمِقْلَمَةِ',
+                        meaningIndo: 'Pena di dalam tempat pensil',
+                        successMsg: 'Pena sudah tersimpan rapi di dalam tempat pensil!',
+                        objectKeywords: ['قلم', 'القلم', 'اقلام', 'الأقلام'],
+                        locationKeywords: ['مقلمة', 'مقلمه', 'المقلمة', 'المقلمه', 'مكتب', 'المكتب'],
+                        tidyTransform: 'translate(132px, -82px) rotate(-75deg)',
+                        messyHint: 'Pena terjatuh di lantai! Seharusnya dimasukkan ke dalam tempat pensil (فِي الْمِقْلَمَةِ).'
+                    },
+                    {
+                        id: 'kursi',
+                        icon: '🪑',
+                        nounArabic: 'اَلْكُرْسِيُّ',
+                        nounIndo: 'Kursi',
+                        prepArabic: 'بِجَانِبِ',
+                        targetArabic: 'الْمَكْتَبِ',
+                        correctCommand: 'اَلْكُرْسِيُّ بِجَانِبِ الْمَكْتَبِ',
+                        meaningIndo: 'Kursi di samping meja',
+                        successMsg: 'Kursi sudah dirapikan tepat di samping meja belajar!',
+                        objectKeywords: ['كرسي', 'الكرسي', 'كراسي'],
+                        locationKeywords: ['مكتب', 'المكتب', 'طاولة', 'طاوله'],
+                        tidyTransform: 'translate(-95px, -12px) rotate(0deg)',
+                        messyHint: 'Kursi tergeser jauh ke pinggir! Seharusnya di samping meja belajar (بِجَانِبِ الْمَكْتَبِ).'
+                    },
+                    {
+                        id: 'tas',
+                        icon: '🎒',
+                        nounArabic: 'اَلْحَقِيْبَةُ',
+                        nounIndo: 'Tas',
+                        prepArabic: 'بِجَانِبِ',
+                        targetArabic: 'الْكُرْسِيِّ',
+                        correctCommand: 'اَلْحَقِيْبَةُ بِجَانِبِ الْكُرْسِيِّ',
+                        meaningIndo: 'Tas di samping kursi',
+                        successMsg: 'Tas sekolah sudah diletakkan rapi di samping kursi!',
+                        objectKeywords: ['حقيبة', 'حقيبه', 'الحقيبة', 'الحقيبه', 'محفظة', 'محفظه'],
+                        locationKeywords: ['كرسي', 'الكرسي', 'كراسي'],
+                        tidyTransform: 'translate(250px, -22px) rotate(0deg)',
+                        messyHint: 'Tas tergeletak sembarangan di lantai! Seharusnya di samping kursi (بِجَانِبِ الْكُرْسِيِّ).'
+                    }
+                ]
+            },
+
+            tamu: {
+                id: 'tamu',
+                nameIndo: 'Ruang Tamu',
+                nameArabic: 'غُرْفَةُ الِاسْتِقْبَالِ',
+                prepositions: [
+                    { arabic: 'عَلَى', indo: 'di atas' },
+                    { arabic: 'فِي', indo: 'di dalam' },
+                    { arabic: 'بِجَانِبِ', indo: 'di samping' }
+                ],
+                targets: [
+                    { arabic: 'الْمَكْتَبِ', indo: 'meja' },
+                    { arabic: 'الْأَرِيْكَةِ', indo: 'sofa' },
+                    { arabic: 'الرَّفِّ', indo: 'rak buku' }
+                ],
+                items: [
+                    {
+                        id: 'buku_tamu',
+                        icon: '📕',
+                        nounArabic: 'اَلْكِتَابُ',
+                        nounIndo: 'Buku',
+                        prepArabic: 'عَلَى',
+                        targetArabic: 'الْمَكْتَبِ',
+                        correctCommand: 'اَلْكِتَابُ عَلَى الْمَكْتَبِ',
+                        meaningIndo: 'Buku di atas meja',
+                        successMsg: 'Buku sudah tertata rapi di atas meja ruang tamu!',
+                        objectKeywords: ['كتاب', 'الكتاب', 'كتب', 'الكتب'],
+                        locationKeywords: ['مكتب', 'المكتب', 'منضدة', 'منضده', 'المنضدة', 'طاولة'],
+                        tidyTransform: 'translate(142px, -38px) rotate(0deg)',
+                        messyHint: 'Buku tergeletak di lantai! Seharusnya diletakkan di atas meja (عَلَى الْمَكْتَبِ).'
+                    },
+                    {
+                        id: 'pulpen_tamu',
+                        icon: '🖊️',
+                        nounArabic: 'اَلْقَلَمُ',
+                        nounIndo: 'Pena / Pulpen',
+                        prepArabic: 'عَلَى',
+                        targetArabic: 'الْمَكْتَبِ',
+                        correctCommand: 'اَلْقَلَمُ عَلَى الْمَكْتَبِ',
+                        meaningIndo: 'Pena di atas meja',
+                        successMsg: 'Pena sudah diletakkan rapi di atas meja ruang tamu!',
+                        objectKeywords: ['قلم', 'القلم', 'اقلام', 'الأقلام'],
+                        locationKeywords: ['مكتب', 'المكتب', 'منضدة', 'منضده', 'المنضدة', 'طاولة'],
+                        tidyTransform: 'translate(-135px, -32px) rotate(0deg)',
+                        messyHint: 'Pena jatuh di lantai! Seharusnya diletakkan di atas meja (عَلَى الْمَكْتَبِ).'
+                    },
+                    {
+                        id: 'lampu_tamu',
+                        icon: '💡',
+                        nounArabic: 'اَلْمِصْبَاحُ',
+                        nounIndo: 'Lampu',
+                        prepArabic: 'بِجَانِبِ',
+                        targetArabic: 'الْأَرِيْكَةِ',
+                        correctCommand: 'اَلْمِصْبَاحُ بِجَانِبِ الْأَرِيْكَةِ',
+                        meaningIndo: 'Lampu di samping sofa',
+                        successMsg: 'Lampu berdiri sudah ditempatkan rapi di samping sofa!',
+                        objectKeywords: ['مصباح', 'المصباح', 'لمبة', 'لمبه'],
+                        locationKeywords: ['أريكة', 'اريكة', 'اريكه', 'الأريكة', 'الاريكة', 'الاريكه', 'كنبة'],
+                        tidyTransform: 'translate(-155px, -48px) rotate(0deg)',
+                        messyHint: 'Lampu miring di lantai! Seharusnya berdiri rapi di samping sofa (بِجَانِبِ الْأَرِيْكَةِ).'
+                    },
+                    {
+                        id: 'kursi_tamu',
+                        icon: '🪑',
+                        nounArabic: 'اَلْكُرْسِيُّ',
+                        nounIndo: 'Kursi',
+                        prepArabic: 'بِجَانِبِ',
+                        targetArabic: 'الْمَكْتَبِ',
+                        correctCommand: 'اَلْكُرْسِيُّ بِجَانِبِ الْمَكْتَبِ',
+                        meaningIndo: 'Kursi di samping meja',
+                        successMsg: 'Kursi tamu sudah tersusun rapi di samping meja!',
+                        objectKeywords: ['كرسي', 'الكرسي', 'كراسي'],
+                        locationKeywords: ['مكتب', 'المكتب', 'منضدة', 'المنضدة', 'طاولة'],
+                        tidyTransform: 'translate(-35px, -18px) rotate(0deg)',
+                        messyHint: 'Kursi menghalangi jalan! Seharusnya di samping meja (بِجَانِبِ الْمَكْتَبِ).'
+                    },
+                    {
+                        id: 'tas_tamu',
+                        icon: '🎒',
+                        nounArabic: 'اَلْحَقِيْبَةُ',
+                        nounIndo: 'Tas',
+                        prepArabic: 'بِجَانِبِ',
+                        targetArabic: 'الْأَرِيْكَةِ',
+                        correctCommand: 'اَلْحَقِيْبَةُ بِجَانِبِ الْأَرِيْكَةِ',
+                        meaningIndo: 'Tas di samping sofa',
+                        successMsg: 'Tas sudah diletakkan rapi di samping sofa!',
+                        objectKeywords: ['حقيبة', 'حقيبه', 'الحقيبة', 'الحقيبه'],
+                        locationKeywords: ['أريكة', 'اريكة', 'اريكه', 'الأريكة', 'الاريكة', 'الاريكه', 'كنبة'],
+                        tidyTransform: 'translate(-165px, -25px) rotate(0deg)',
+                        messyHint: 'Tas tergeletak di tengah karpet! Seharusnya di samping sofa (بِجَانِبِ الْأَرِيْكَةِ).'
+                    }
+                ]
+            }
+        };
+
+        // ---------------------------------------------------------------------
+        // 2. STATE PERMAINAN & SKOR
+        // ---------------------------------------------------------------------
+        let currentRoom = 'belajar';
+        let currentInputMode = 'voice';
+        let builderTokens = [];
+        let highlightedItemId = null;
+        let totalScore = 0;
+        let audioEnabled = true;
+        let activeRecognition = null;
+
+        const tidyState = {
+            belajar: new Set(),
+            tamu: new Set()
+        };
+
+        // ---------------------------------------------------------------------
+        // 3. DETEKSI IFRAME / GOOGLE SITES SAAT HALAMAN DIMUAT
+        // ---------------------------------------------------------------------
+        function checkIframeEnvironment() {
+            try {
+                if (window.self !== window.top) {
+                    const banner = document.getElementById('iframe-warning-banner');
+                    const link = document.getElementById('open-full-tab-link');
+                    if (banner && link) {
+                        banner.classList.remove('hidden');
+                        link.href = window.location.href;
+                    }
+                }
+            } catch (e) {
+                const banner = document.getElementById('iframe-warning-banner');
+                if (banner) banner.classList.remove('hidden');
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        // 4. AUDIO PELAFALAN ARAB (TTS) & EFEK SUARA (WEB AUDIO API)
+        // ---------------------------------------------------------------------
+        function toggleAudioMaster() {
+            audioEnabled = !audioEnabled;
+            const icon = document.getElementById('audio-toggle-icon');
+            const text = document.getElementById('audio-toggle-text');
+            if (audioEnabled) {
+                icon.className = 'fa-solid fa-volume-high text-amber-300';
+                text.textContent = 'Suara Aktif';
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark text-rose-300';
+                text.textContent = 'Suara Mati';
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            }
+        }
+
+        function speakArabic(text) {
+            if (!audioEnabled || !('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = 'ar-SA';
+            utter.rate = 0.85;
+            utter.pitch = 1.05;
+            const voices = window.speechSynthesis.getVoices();
+            const arVoice = voices.find(v => v.lang.includes('ar'));
+            if (arVoice) utter.voice = arVoice;
+            window.speechSynthesis.speak(utter);
+        }
+
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+        }
+
+        function playSoundEffect(type) {
+            if (!audioEnabled) return;
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const now = ctx.currentTime;
+
+                if (type === 'success') {
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((freq, i) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, now + i * 0.09);
+                        gain.gain.setValueAtTime(0.16, now + i * 0.09);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.35);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now + i * 0.09);
+                        osc.stop(now + i * 0.09 + 0.35);
+                    });
+                } else if (type === 'victory') {
+                    const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+                    notes.forEach((freq, i) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, now + i * 0.12);
+                        gain.gain.setValueAtTime(0.2, now + i * 0.12);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.45);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now + i * 0.12);
+                        osc.stop(now + i * 0.12 + 0.45);
+                    });
+                } else {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(260, now);
+                    osc.frequency.linearRampToValueAtTime(195, now + 0.28);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.32);
+                }
+            } catch (e) {}
+        }
+
+        function spawnConfetti() {
+            const wrapper = document.getElementById('stage-wrapper');
+            const emojis = ['⭐', '✨', '🌟', '🎉', '💚'];
+            for (let i = 0; i < 18; i++) {
+                const el = document.createElement('span');
+                el.className = 'confetti-piece text-xl sm:text-2xl';
+                el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                el.style.left = Math.random() * 92 + '%';
+                el.style.animationDelay = (Math.random() * 0.35) + 's';
+                wrapper.appendChild(el);
+                setTimeout(() => el.remove(), 1900);
+            }
+        }
+
+        function addScore(points) {
+            totalScore += points;
+            document.getElementById('score-counter').textContent = `${totalScore} Poin`;
+        }
+
+        // ---------------------------------------------------------------------
+        // 5. NORMALISASI TEKS ARAB & FUZZY KEYWORD MATCHER (RAMAH ANAK MI)
+        // ---------------------------------------------------------------------
+        function normalizeArabicCore(str) {
+            if (!str) return '';
+            return str
+                .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+                .replace(/[أإآٱ]/g, 'ا')
+                .replace(/ة/g, 'ه')
+                .replace(/ى/g, 'ي')
+                .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()؟،!"']/g, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function stripAlifLamWords(normalizedStr) {
+            return normalizedStr
+                .split(' ')
+                .map(w => w.startsWith('ال') && w.length > 3 ? w.slice(2) : w)
+                .join(' ');
+        }
+
+        function findMatchedItemInText(candidateText, room) {
+            const normFull = normalizeArabicCore(candidateText);
+            if (!normFull) return null;
+            const normNoAl = stripAlifLamWords(normFull);
+
+            const orderedItems = [
+                ...room.items.filter(i => !tidyState[currentRoom].has(i.id)),
+                ...room.items.filter(i => tidyState[currentRoom].has(i.id))
+            ];
+
+            for (const item of orderedItems) {
+                const normExact = normalizeArabicCore(item.correctCommand);
+                if (normFull === normExact || normNoAl === stripAlifLamWords(normExact)) {
+                    return item;
+                }
+
+                const hasObject = item.objectKeywords.some(kw => {
+                    const nKw = normalizeArabicCore(kw);
+                    const nKwNoAl = stripAlifLamWords(nKw);
+                    return normFull.includes(nKw) || normNoAl.includes(nKwNoAl);
+                });
+
+                const hasLocation = item.locationKeywords.some(kw => {
+                    const nKw = normalizeArabicCore(kw);
+                    const nKwNoAl = stripAlifLamWords(nKw);
+                    return normFull.includes(nKw) || normNoAl.includes(nKwNoAl);
+                });
+
+                if (hasObject && hasLocation) {
+                    return item;
+                }
+            }
+            return null;
+        }
+
+        // ---------------------------------------------------------------------
+        // 6. VALIDASI PERINTAH (MENERIMA ARRAY ALTERNATIF SUARA ATAU TEKS)
+        // ---------------------------------------------------------------------
+        function processCommandCandidates(candidates, sourceType = 'text') {
+            const room = roomsData[currentRoom];
+            const primaryDisplay = candidates[0] || '';
+
+            let matchedItem = null;
+            for (const cand of candidates) {
+                matchedItem = findMatchedItemInText(cand, room);
+                if (matchedItem) break;
+            }
+
+            if (matchedItem) {
+                const alreadyTidy = tidyState[currentRoom].has(matchedItem.id);
+                tidyState[currentRoom].add(matchedItem.id);
+                highlightedItemId = null;
+
+                if (!alreadyTidy) {
+                    addScore(20);
+                }
+
+                applyAllItemTransforms();
+                updateRoomProgressUI();
+                renderCommandBanks();
+
+                builderTokens = [];
+                renderBuilderSentenceBox();
+                document.getElementById('arabic-text-input').value = '';
+
+                if (tidyState[currentRoom].size === room.items.length) {
+                    playSoundEffect('victory');
+                    spawnConfetti();
+                    speakArabic(`مُمْتَازٌ! ${matchedItem.correctCommand}. اَلْغُرْفَةُ نَظِيْفَةٌ وَمُرَتَّبَةٌ جِدًّا!`);
+                    showFeedback(
+                        true,
+                        'مُمْتَازٌ! اَلْغُرْفَةُ نَظِيْفَةٌ جِدًّا!',
+                        `Luar Biasa! ${room.nameIndo} Sudah 100% Rapi!`,
+                        `Perintahmu "${matchedItem.correctCommand}" (${matchedItem.meaningIndo}) tepat sekali! +20 Poin.`,
+                        null
+                    );
+                    setTimeout(() => openCompletionModal(), 950);
+                } else {
+                    playSoundEffect('success');
+                    spawnConfetti();
+                    speakArabic(`مُمْتَازٌ! أَحْسَنْتَ! ${matchedItem.correctCommand}`);
+                    showFeedback(
+                        true,
+                        'مُمْتَازٌ! أَحْسَنْتَ!',
+                        alreadyTidy ? 'Benar! Benda Ini Sudah Rapi!' : 'MasyaAllah, Hebat! Perintahmu Tepat! (+20 Poin)',
+                        `${matchedItem.successMsg} (${matchedItem.correctCommand} = ${matchedItem.meaningIndo}).`,
+                        null
+                    );
+                }
+            } else {
+                playSoundEffect('error');
+                const panel = document.getElementById('command-panel');
+                panel.classList.remove('animate-shake');
+                void panel.offsetWidth;
+                panel.classList.add('animate-shake');
+
+                speakArabic('حَاوِلْ مَرَّةً أُخْرَى');
+
+                const nextMessy = room.items.find(i => !tidyState[currentRoom].has(i.id));
+                const heardInfo = sourceType === 'voice'
+                    ? `Mikrofon menangkap: "<strong>${primaryDisplay}</strong>". `
+                    : `Perintah "${primaryDisplay}" belum cocok. `;
+
+                showFeedback(
+                    false,
+                    'حَاوِلْ مَرَّةً أُخْرَى!',
+                    'Belum Tepat, Ayo Coba Lagi!',
+                    `${heardInfo}Pastikan kamu menyebut <strong>nama benda</strong> dan <strong>tempatnya</strong> dengan jelas ya (atau gunakan tab <strong>Susun Kata (Klik)</strong>)!`,
+                    nextMessy
+                );
+            }
+        }
+
+        function showFeedback(isSuccess, arabicHeadline, title, descHtml, hintItem = null) {
+            const card = document.getElementById('feedback-card');
+            const emoji = document.getElementById('feedback-emoji');
+            const arEl = document.getElementById('feedback-arabic');
+            const titleEl = document.getElementById('feedback-title');
+            const descEl = document.getElementById('feedback-desc');
+            const actionArea = document.getElementById('feedback-action-area');
+
+            if (isSuccess) {
+                card.className = 'bg-gradient-to-br from-emerald-50 to-teal-100/70 rounded-3xl p-5 border-2 border-emerald-400 shadow-md transition-all';
+                emoji.textContent = '🎉';
+                arEl.className = 'arabic-text text-2xl sm:text-3xl font-bold text-madrasah-800';
+                actionArea.classList.add('hidden');
+            } else {
+                card.className = 'bg-gradient-to-br from-rose-50 to-amber-50 rounded-3xl p-5 border-2 border-rose-300 shadow-md transition-all';
+                emoji.textContent = '💪';
+                arEl.className = 'arabic-text text-2xl sm:text-3xl font-bold text-rose-700';
+
+                if (hintItem) {
+                    actionArea.classList.remove('hidden');
+                    actionArea.innerHTML = `
+                        <button onclick="speakArabic('${hintItem.correctCommand}')"
+                                class="mt-1 px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-madrasah-950 font-extrabold text-xs shadow-sm flex items-center gap-2 transition">
+                            <i class="fa-solid fa-volume-high"></i>
+                            <span>Dengarkan Contoh (${hintItem.nounIndo}): <span class="arabic-text text-base">${hintItem.correctCommand}</span></span>
+                        </button>
+                    `;
+                } else {
+                    actionArea.classList.add('hidden');
+                }
+            }
+
+            arEl.textContent = arabicHeadline;
+            titleEl.textContent = title;
+            descEl.innerHTML = descHtml;
+        }
+
+        // ---------------------------------------------------------------------
+        // 7. VOICE RECOGNITION RAMAH SISWA MI (INTERIM + 5 ALTERNATIVES)
+        // ---------------------------------------------------------------------
+        function startVoiceCommand() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                showFeedback(
+                    false,
+                    'عَفْوًا!',
+                    'Browser Belum Mendukung Suara',
+                    'Gunakan Google Chrome atau Microsoft Edge terbaru, atau gunakan tab <strong>Susun Kata (Klik)</strong> di samping.'
+                );
+                return;
+            }
+
+            if (activeRecognition) {
+                try { activeRecognition.stop(); } catch (e) {}
+            }
+
+            const recognition = new SpeechRecognition();
+            activeRecognition = recognition;
+            recognition.lang = 'ar-SA';
+            recognition.interimResults = true;
+            recognition.continuous = false;
+            recognition.maxAlternatives = 5;
+
+            const btn = document.getElementById('btn-voice-rec');
+            const label = document.getElementById('voice-btn-label');
+            const sub = document.getElementById('voice-btn-sub');
+            const dot = document.getElementById('live-status-dot');
+            const statusText = document.getElementById('live-status-text');
+            const waveBars = document.getElementById('mic-wave-bars');
+            const transcriptEl = document.getElementById('live-transcript-display');
+
+            let finalCandidates = [];
+            let latestInterim = '';
+
+            recognition.onstart = () => {
+                btn.className = 'w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-rose-500 to-rose-600 text-white font-extrabold text-base sm:text-lg shadow-lg flex items-center justify-center gap-3 transition';
+                label.textContent = 'Mendengarkan... Silakan Bicara!';
+                sub.textContent = 'Dekatkan mikrofon & ucapkan nama benda + tempatnya';
+                sub.className = 'block text-[11px] font-semibold text-rose-100';
+
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping';
+                statusText.textContent = 'Sedang Mendengarkan Suara Siswa...';
+                waveBars.classList.remove('hidden');
+                waveBars.classList.add('flex');
+
+                transcriptEl.className = 'arabic-text text-xl sm:text-2xl font-bold text-rose-600 min-h-[36px]';
+                transcriptEl.textContent = '...';
+            };
+
+            recognition.onresult = (event) => {
+                let interimStr = '';
+                finalCandidates = [];
+
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    const res = event.results[i];
+                    if (res.isFinal) {
+                        for (let alt = 0; alt < res.length; alt++) {
+                            finalCandidates.push(res[alt].transcript.trim());
+                        }
+                    } else {
+                        interimStr += res[0].transcript;
+                    }
+                }
+
+                if (interimStr) {
+                    latestInterim = interimStr.trim();
+                    transcriptEl.className = 'arabic-text text-xl sm:text-2xl font-bold text-amber-700 min-h-[36px]';
+                    transcriptEl.textContent = latestInterim;
+                }
+
+                if (finalCandidates.length > 0) {
+                    transcriptEl.className = 'arabic-text text-2xl sm:text-3xl font-bold text-madrasah-800 min-h-[36px]';
+                    transcriptEl.textContent = finalCandidates[0];
+                    document.getElementById('arabic-text-input').value = finalCandidates[0];
+                }
+            };
+
+            recognition.onerror = (event) => {
+                let titleErr = 'Suara Belum Terdengar';
+                let msgErr = 'Coba dekatkan mulut ke mikrofon dan ucapkan lebih jelas, atau gunakan tab <strong>Susun Kata (Klik)</strong>!';
+
+                if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+                    titleErr = 'Izin Mikrofon Diblokir';
+                    msgErr = 'Klik ikon gembok di bilah alamat browser lalu pilih <strong>Izinkan Mikrofon</strong>, atau klik <strong>Buka di Tab Penuh</strong>.';
+                } else if (event.error === 'network') {
+                    titleErr = 'Koneksi Internet Diperlukan';
+                    msgErr = 'Pengenalan suara memerlukan koneksi internet. Kamu tetap bisa memakai kotak ketik atau tab <strong>Susun Kata (Klik)</strong>!';
+                } else if (event.error === 'no-speech') {
+                    titleErr = 'Tidak Ada Suara Terdeteksi';
+                    msgErr = 'Mikrofon tidak menangkap suara. Klik tombol mikrofon lagi lalu langsung ucapkan perintahnya.';
+                }
+
+                showFeedback(false, 'حَاوِلْ مَرَّةً أُخْرَى', titleErr, msgErr);
+            };
+
+            recognition.onend = () => {
+                btn.className = 'w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-madrasah-950 font-extrabold text-base sm:text-lg shadow-lg shadow-amber-200/80 flex items-center justify-center gap-3 transition transform active:scale-95';
+                label.textContent = 'Klik & Ucapkan Perintah';
+                sub.textContent = 'Contoh: "Al-kitābu ‘alar-raffi" atau "Al-miṣbāḥu ‘alal-maktabi"';
+                sub.className = 'block text-[11px] font-semibold text-amber-950/80';
+
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+                statusText.textContent = 'Tangkapan Suara Terakhir:';
+                waveBars.classList.add('hidden');
+                waveBars.classList.remove('flex');
+
+                if (finalCandidates.length > 0) {
+                    processCommandCandidates(finalCandidates, 'voice');
+                } else if (latestInterim) {
+                    processCommandCandidates([latestInterim], 'voice');
+                }
+            };
+
+            try {
+                recognition.start();
+            } catch (e) {
+                showFeedback(false, 'عَفْوًا!', 'Mikrofon Sedang Sibuk', 'Tunggu sebentar lalu klik kembali tombol mikrofon.');
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        // 8. RENDER ILUSTRASI SVG RUANGAN (RUANG BELAJAR & RUANG TAMU)
+        // ---------------------------------------------------------------------
+        function renderRoomSVG() {
+            const canvas = document.getElementById('room-canvas');
+            const room = roomsData[currentRoom];
+            document.getElementById('room-arabic-header').textContent = room.nameArabic;
+
+            if (currentRoom === 'belajar') {
+                canvas.innerHTML = `
+                <svg viewBox="0 0 640 380" class="w-full h-auto block select-none">
+                    <!-- Latar Dinding & Lantai -->
+                    <rect x="0" y="0" width="640" height="260" fill="#fef3c7"/>
+                    <rect x="0" y="260" width="640" height="120" fill="#d1fae5"/>
+                    <line x1="0" y1="260" x2="640" y2="260" stroke="#94a3b8" stroke-width="3"/>
+
+                    <!-- Jendela Cerah -->
+                    <rect x="40" y="45" width="110" height="105" rx="10" fill="#bae6fd" stroke="#ffffff" stroke-width="6"/>
+                    <line x1="95" y1="45" x2="95" y2="150" stroke="#ffffff" stroke-width="4"/>
+                    <line x1="40" y1="97" x2="150" y2="97" stroke="#ffffff" stroke-width="4"/>
+                    <circle cx="122" cy="72" r="12" fill="#fde047"/>
+
+                    <!-- TARGET 1: RAK BUKU (الرَّفُّ) di Kanan Atas -->
+                    <g id="target-rak">
+                        <rect x="445" y="42" width="155" height="185" rx="10" fill="#92400e"/>
+                        <rect x="457" y="55" width="131" height="48" rx="4" fill="#fef9c3"/>
+                        <rect x="457" y="112" width="131" height="48" rx="4" fill="#fef9c3"/>
+                        <rect x="457" y="169" width="131" height="46" rx="4" fill="#fef9c3"/>
+                        <rect x="468" y="65" width="14" height="38" rx="2" fill="#0284c7"/>
+                        <rect x="485" y="68" width="14" height="35" rx="2" fill="#059669"/>
+                        <rect x="502" y="63" width="14" height="40" rx="2" fill="#d97706"/>
+                        <text x="522" y="34" text-anchor="middle" font-size="13" font-weight="bold" fill="#78350f">اَلرَّفُّ (Rak Buku)</text>
+                    </g>
+
+                    <!-- TARGET 2: MEJA BELAJAR (الْمَكْتَبُ) di Tengah -->
+                    <g id="target-meja">
+                        <rect x="165" y="215" width="235" height="18" rx="6" fill="#b45309"/>
+                        <rect x="180" y="233" width="16" height="82" fill="#78350f"/>
+                        <rect x="370" y="233" width="16" height="82" fill="#78350f"/>
+                        <text x="282" y="255" text-anchor="middle" font-size="13" font-weight="bold" fill="#78350f">اَلْمَكْتَبُ (Meja Belajar)</text>
+
+                        <!-- TEMPAT PENSIL (اَلْمِقْلَمَةُ) di atas Meja -->
+                        <rect x="255" y="187" width="22" height="28" rx="4" fill="#0284c7" stroke="#0369a1" stroke-width="2"/>
+                        <text x="266" y="180" text-anchor="middle" font-size="10" font-weight="bold" fill="#0369a1">اَلْمِقْلَمَةُ</text>
+                    </g>
+
+                    <!-- 1. BUKU (اَلْكِتَابُ) -->
+                    <g id="svg-item-buku" class="movable-item" onclick="inspectRoomItem('buku')">
+                        <g transform="translate(215, 295) rotate(-18)">
+                            <rect x="0" y="0" width="44" height="32" rx="4" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
+                            <rect x="4" y="4" width="36" height="24" rx="2" fill="#ffffff"/>
+                            <line x1="22" y1="4" x2="22" y2="28" stroke="#cbd5e1" stroke-width="2"/>
+                            <circle class="messy-dot messy-indicator" cx="42" cy="2" r="6" fill="#f59e0b" stroke="#fff" stroke-width="2"/>
+                        </g>
+                    </g>
+
+                    <!-- 2. PULPEN / PENA (اَلْقَلَمُ) -->
+                    <g id="svg-item-pulpen" class="movable-item" onclick="inspectRoomItem('pulpen')">
+                        <g transform="translate(115, 275) rotate(28)">
+                            <rect x="0" y="0" width="42" height="9" rx="4" fill="#2563eb"/>
+                            <polygon points="42,0 52,4.5 42,9" fill="#fde047"/>
+                            <circle class="messy-dot messy-indicator" cx="6" cy="-4" r="6" fill="#f59e0b" stroke="#fff" stroke-width="2"/>
+                        </g>
+                    </g>
+
+                    <!-- 3. LAMPU BELAJAR (اَلْمِصْبَاحُ) -->
+                    <g id="svg-item-lampu" class="movable-item" onclick="inspectRoomItem('lampu')">
+                        <g transform="translate(200, 232) rotate(-32)">
+                            <ellipse cx="24" cy="54" rx="18" ry="6" fill="#475569"/>
+                            <path d="M 24 54 L 14 28 L 32 14" fill="none" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+                            <polygon points="24,6 44,18 32,28 18,16" fill="#f59e0b"/>
+                            <circle cx="37" cy="24" r="6" fill="#fef08a"/>
+                            <circle class="messy-dot messy-indicator" cx="42" cy="8" r="6" fill="#ef4444" stroke="#fff" stroke-width="2"/>
+                        </g>
+                    </g>
+
+                    <!-- 4. KURSI (اَلْكُرْسِيُّ) - Awalnya bergeser jauh di kanan bawah -->
+                    <g id="svg-item-kursi" class="movable-item" onclick="inspectRoomItem('kursi')">
+                        <g transform="translate(415, 222)">
+                            <rect x="0" y="0" width="12" height="55" rx="4" fill="#047857"/>
+                            <rect x="0" y="47" width="68" height="14" rx="5" fill="#059669"/>
+                            <rect x="8" y="61" width="10" height="48" fill="#065f46"/>
+                            <rect x="50" y="61" width="10" height="48" fill="#065f46"/>
+                            <circle class="messy-dot messy-indicator" cx="64" cy="6" r="6" fill="#ef4444" stroke="#fff" stroke-width="2"/>
+                        </g>
+                    </g>
+
+                    <!-- 5. TAS (اَلْحَقِيْبَةُ) -->
+                    <g id="svg-item-tas" class="movable-item" onclick="inspectRoomItem('tas')">
+                        <g transform="translate(120, 290) rotate(-12)">
+                            <rect x="0" y="8" width="48" height="52" rx="12" fill="#8b5cf6" stroke="#5b21b6" stroke-width="2.5"/>
+                            <path d="M 14 8 Q 24 -6 34 8" fill="none" stroke="#5b21b6" stroke-width="4"/>
+                            <rect x="10" y="30" width="28" height="20" rx="5" fill="#a78bfa"/>
+                            <circle class="messy-dot messy-indicator" cx="46" cy="10" r="6" fill="#f59e0b" stroke="#fff" stroke-width="2"/>
+                        </g>
+                    </g>
+                </svg>
+                `;
+            } else {
+                canvas.innerHTML = `
+                <svg viewBox="0 0 640 380" class="w-full h-auto block select-none">
+                    <!-- Latar Dinding & Lantai Ruang Tamu -->
+                    <rect x="0" y="0" width="640" height="260" fill="#e0f2fe"/>
+                    <rect x="0" y="260" width="640" height="120" fill="#fde68a"/>
+                    <line x1="0" y1="260" x2="640" y2="260" stroke="#94a3b8" stroke-width="3"/>
+                    <ellipse cx="320" cy="322" rx="235" ry="42" fill="#10b981" opacity="0.22"/>
+
+                    <!-- Hiasan Dinding -->
+                    <rect x="260" y="45" width="120" height="75" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="4"/>
+                    <text x="320" y="90" text-anchor="middle" font-size="22" font-weight="bold" fill="#065f46">اَلسَّلَامُ عَلَيْكُمْ</text>
+
+                    <!-- TARGET 1: SOFA (اَلْأَرِيْكَةُ) -->
+                    <g id="target-sofa">
+                        <rect x="115" y="175" width="215" height="72" rx="18" fill="#059669"/>
+                        <rect x="102" y="198" width="26" height="56" rx="8" fill="#047857"/>
+                        <rect x="317" y="198" width="26" height="56" rx="8" fill="#047857"/>
+                        <rect x="126" y="222" width="193" height="32" rx="8" fill="#10b981"/>
+                        <text x="222" y="165" text-anchor="middle" font-size="13" font-weight="bold" fill="#065f46">اَلْأَرِيْكَةُ (Sofa)</text>
+                    </g>
+
+                    <!-- TARGET 2: MEJA (اَلْمَكْتَبُ) -->
+                    <g id="target-meja-tamu">
+                        <rect x="355" y="255" width="205" height="18" rx="6" fill="#b45309"/>
+                        <rect x="372" y="273" width="14" height="44" fill="#78350f"/>
+                        <rect x="530" y="273" width="14" height="44" fill="#78350f"/>
+                        <text x="458" y="334" text-anchor="middle" font-size="13" font-weight="bold" fill="#78350f">اَلْمَكْتَبُ (Meja)</text>
+                    </g>
+
+                    <!-- 1. BUKU (اَلْكِتَابُ) -->
+                    <g id="svg-item-buku_tamu" class="movable-item" onclick="inspectRoomItem('buku_tamu')">
+                        <g transform="translate(245, 285) rotate(-14)">
+                            <rect x="0" y="0" width="44" height="30" rx="4" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
+                            <rect x="4" y="4" width="36" height="22" rx="2" fill="#ffffff"/>
+                            <circle class="messy-dot messy-indicator" cx="42" cy="2" r="6" fill="#f59e0b" stroke="#fff" stroke-width="2"/>
+                        </g>
+                    </g>
+
+                    <!-- 2. PENA / PULPEN (اَلْقَلَمُ) -->
+                    <g id="svg-item-pulpen_tamu" class="movable-item" onclick="inspectRoomItem('pulpen_tamu')">
+                        <g transform="translate(565, 278) rotate(22)">
+                            <rect x="0" y="0" width="42" height="9" rx="4" fill="#2563eb"/>
+                            <polygon points="42,0 52,4.5 42,9" fill="#fde047"/>
+                            <circle class="messy-dot messy-indicator" cx="6" cy="-4" r="6" fill="#f59e0b" stroke="#fff" stroke-width="2"/>
+                        </g>
+                    </g>
+
+                    <!-- 3. LAMPU (اَلْمِصْبَاحُ) -->
+                    <g id="svg-item-lampu_tamu" class="movable-item" onclick="inspectRoomItem('lampu_tamu')">
+                        <g transform="translate(185, 240) rotate(-35)">
+                            <ellipse cx="24" cy="54" rx="18" ry="6" fill="#475569"/>
+                            <path d="M 24 54 L 14 28 L 32 14" fill="none" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+                            <polygon points="24,6 44,18 32,28 18,16" fill="#f59e0b"/>
+                            <circle cx="37" cy="24" r="6" fill="#fef08a"/>
+                            <circle class="messy-dot messy-indicator" cx="42" cy="8" r="6" fill="#ef4444" stroke="#fff" stroke-width="2"/>
+                        </g>
+                    </g>
+
+                    <!-- 4. KURSI (اَلْكُرْسِيُّ) -->
+                    <g id="svg-item-kursi_tamu" class="movable-item" onclick="inspectRoomItem('kursi_tamu')">
+                        <g transform="translate(555, 232)">
+                            <rect x="0" y="0" width="12" height="52" rx="4" fill="#047857"/>
+                            <rect x="0" y="44" width="60" height="13" rx="5" fill="#059669"/>
+                            <rect x="8" y="57" width="9" height="44" fill="#065f46"/>
+                            <rect x="44" y="57" width="9" height="44" fill="#065f46"/>
+                            <circle class="messy-dot messy-indicator" cx="56" cy="6" r="6" fill="#ef4444" stroke="#fff" stroke-width="2"/>
+                        </g>
+                    </g>
+
+                    <!-- 5. TAS (اَلْحَقِيْبَةُ) -->
+                    <g id="svg-item-tas_tamu" class="movable-item" onclick="inspectRoomItem('tas_tamu')">
+                        <g transform="translate(215, 265) rotate(-14)">
+                            <rect x="0" y="8" width="46" height="50" rx="12" fill="#8b5cf6" stroke="#5b21b6" stroke-width="2.5"/>
+                            <path d="M 14 8 Q 23 -6 32 8" fill="none" stroke="#5b21b6" stroke-width="4"/>
+                            <circle class="messy-dot messy-indicator" cx="44" cy="10" r="6" fill="#f59e0b" stroke="#fff" stroke-width="2"/>
+                        </g>
+                    </g>
+                </svg>
+                `;
+            }
+
+            applyAllItemTransforms();
+        }
+
+        function applyAllItemTransforms() {
+            const room = roomsData[currentRoom];
+            const tidySet = tidyState[currentRoom];
+
+            room.items.forEach(item => {
+                const el = document.getElementById(`svg-item-${item.id}`);
+                if (!el) return;
+
+                if (tidySet.has(item.id)) {
+                    el.style.transform = item.tidyTransform;
+                    el.classList.add('item-tidy');
+                    el.classList.remove('item-selected');
+                    const dot = el.querySelector('.messy-dot');
+                    if (dot) dot.style.display = 'none';
+                } else {
+                    el.style.transform = 'translate(0px, 0px) rotate(0deg)';
+                    el.classList.remove('item-tidy');
+                    const dot = el.querySelector('.messy-dot');
+                    if (dot) dot.style.display = 'block';
+                }
+
+                if (highlightedItemId === item.id && !tidySet.has(item.id)) {
+                    el.classList.add('item-selected');
+                } else {
+                    el.classList.remove('item-selected');
+                }
+            });
+        }
+
+        // ---------------------------------------------------------------------
+        // 9. INTERAKSI KLIK BENDA DI RUANGAN (DENGAR CONTOH PELAFALAN)
+        // ---------------------------------------------------------------------
+        function inspectRoomItem(itemId) {
+            const room = roomsData[currentRoom];
+            const item = room.items.find(i => i.id === itemId);
+            if (!item) return;
+
+            highlightedItemId = itemId;
+            applyAllItemTransforms();
+            speakArabic(item.correctCommand);
+
+            const hintBox = document.getElementById('clicked-item-hint');
+            const isAlreadyTidy = tidyState[currentRoom].has(itemId);
+
+            if (isAlreadyTidy) {
+                hintBox.innerHTML = `
+                    <div class="flex items-center justify-between w-full gap-3">
+                        <div class="flex items-center gap-3">
+                            <span class="text-3xl">${item.icon}</span>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="arabic-text text-2xl font-bold text-madrasah-800">${item.correctCommand}</span>
+                                    <span class="text-xs font-bold bg-emerald-100 text-madrasah-800 px-2 py-0.5 rounded-full">✅ Sudah Rapi</span>
+                                </div>
+                                <p class="text-xs text-slate-600">${item.meaningIndo}</p>
+                            </div>
+                        </div>
+                        <button onclick="speakArabic('${item.correctCommand}')" class="w-10 h-10 rounded-full bg-madrasah-600 text-white flex items-center justify-center shadow shrink-0">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </button>
+                    </div>
+                `;
+            } else {
+                hintBox.innerHTML = `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between w-full gap-2.5">
+                        <div class="flex items-center gap-3">
+                            <span class="text-3xl">${item.icon}</span>
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="arabic-text text-2xl font-bold text-amber-900">${item.correctCommand}</span>
+                                    <span class="text-xs font-extrabold text-slate-700">(${item.meaningIndo})</span>
+                                </div>
+                                <p class="text-xs text-rose-700 font-semibold">${item.messyHint}</p>
+                            </div>
+                        </div>
+                        <button onclick="speakArabic('${item.correctCommand}')"
+                                class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-madrasah-950 font-extrabold text-xs flex items-center justify-center gap-1.5 shadow shrink-0">
+                            <i class="fa-solid fa-volume-high"></i>
+                            <span>Dengar &amp; Tirukan</span>
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        // 10. RENDER CHECKLIST BENDA & PROGRESS KEBERSIHAN
+        // ---------------------------------------------------------------------
+        function updateRoomProgressUI() {
+            const room = roomsData[currentRoom];
+            const tidySet = tidyState[currentRoom];
+            const count = tidySet.size;
+            const total = room.items.length;
+            const pct = Math.round((count / total) * 100);
+
+            document.getElementById('cleanliness-bar').style.width = `${pct}%`;
+            document.getElementById('cleanliness-pct').textContent = `${pct}%`;
+
+            document.getElementById('badge-count-belajar').textContent = `${tidyState.belajar.size}/5`;
+            document.getElementById('badge-count-tamu').textContent = `${tidyState.tamu.size}/5`;
+
+            const pill = document.getElementById('room-status-pill');
+            if (count === total) {
+                pill.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-madrasah-800';
+                pill.textContent = '✨ MasyaAllah! Ruangan 100% Bersih & Rapi!';
+            } else {
+                pill.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-rose-100 text-rose-700';
+                pill.textContent = `⚠️ Tersisa ${total - count} Benda Berantakan`;
+            }
+
+            const checklistEl = document.getElementById('items-checklist');
+            checklistEl.innerHTML = room.items.map(item => {
+                const isDone = tidySet.has(item.id);
+                return `
+                <button onclick="inspectRoomItem('${item.id}')"
+                        class="p-2.5 rounded-xl border text-left transition flex flex-col justify-between
+                        ${isDone ? 'bg-emerald-50 border-emerald-400 text-madrasah-900' : 'bg-slate-50 border-slate-200 hover:border-amber-400 text-slate-700'}">
+                    <div class="flex items-center justify-between w-full">
+                        <span class="text-lg">${item.icon}</span>
+                        <span class="text-xs font-extrabold">${isDone ? '✅' : '⏳'}</span>
+                    </div>
+                    <p class="arabic-text text-lg font-bold leading-tight mt-1">${item.nounArabic}</p>
+                    <p class="text-[11px] font-semibold truncate">${item.nounIndo}</p>
+                </button>
+                `;
+            }).join('');
+        }
+
+        // ---------------------------------------------------------------------
+        // 11. RENDER KARTU KATA (SUSUN KATA / KLIK MOUSE & CHIPS KETIK CEPAT)
+        // ---------------------------------------------------------------------
+        function renderCommandBanks() {
+            const room = roomsData[currentRoom];
+
+            const bankNouns = document.getElementById('bank-nouns');
+            bankNouns.innerHTML = room.items.map(item => {
+                const isDone = tidyState[currentRoom].has(item.id);
+                return `
+                <button onclick="addBuilderToken('${item.nounArabic}', 'noun')"
+                        class="arabic-text text-xl sm:text-2xl font-bold px-3.5 py-1.5 rounded-xl border-2 transition active:scale-95
+                        ${isDone ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-sky-50 border-sky-300 hover:bg-sky-100 text-sky-950 shadow-sm'}">
+                    ${item.nounArabic}
+                </button>
+                `;
+            }).join('');
+
+            const bankPreps = document.getElementById('bank-preps');
+            bankPreps.innerHTML = room.prepositions.map(p => `
+                <button onclick="addBuilderToken('${p.arabic}', 'prep')"
+                        class="arabic-text text-xl sm:text-2xl font-bold px-4 py-1.5 rounded-xl border-2 border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-950 shadow-sm transition active:scale-95">
+                    ${p.arabic}
+                </button>
+            `).join('');
+
+            const bankTargets = document.getElementById('bank-targets');
+            bankTargets.innerHTML = room.targets.map(t => `
+                <button onclick="addBuilderToken('${t.arabic}', 'target')"
+                        class="arabic-text text-xl sm:text-2xl font-bold px-3.5 py-1.5 rounded-xl border-2 border-purple-300 bg-purple-50 hover:bg-purple-100 text-purple-950 shadow-sm transition active:scale-95">
+                    ${t.arabic}
+                </button>
+            `).join('');
+
+            const allWords = [
+                ...room.items.map(i => i.nounArabic),
+                ...room.prepositions.map(p => p.arabic),
+                ...room.targets.map(t => t.arabic)
+            ];
+            document.getElementById('quick-type-chips').innerHTML = allWords.map(w => `
+                <button onclick="appendWordToInput('${w}')"
+                        class="arabic-text text-lg font-bold px-2.5 py-0.5 rounded-lg bg-white border border-slate-300 hover:border-madrasah-500 text-slate-800">
+                    ${w}
+                </button>
+            `).join('');
+
+            renderBuilderSentenceBox();
+        }
+
+        function addBuilderToken(word, type) {
+            speakArabic(word);
+            if (builderTokens.length >= 4) builderTokens.shift();
+            builderTokens.push({ word, type });
+            renderBuilderSentenceBox();
+        }
+
+        function removeBuilderToken(idx) {
+            builderTokens.splice(idx, 1);
+            renderBuilderSentenceBox();
+        }
+
+        function clearBuilderWords() {
+            builderTokens = [];
+            renderBuilderSentenceBox();
+        }
+
+        function clearTypedInput() {
+            document.getElementById('arabic-text-input').value = '';
+            const transcriptEl = document.getElementById('live-transcript-display');
+            transcriptEl.className = 'arabic-text text-xl sm:text-2xl font-bold text-slate-400 min-h-[36px]';
+            transcriptEl.textContent = '(Suara Arab yang terdengar akan muncul di sini...)';
+        }
+
+        function renderBuilderSentenceBox() {
+            const box = document.getElementById('builder-sentence-box');
+            if (builderTokens.length === 0) {
+                box.innerHTML = `<span class="text-xs text-slate-400 font-sans">Klik kartu kata di bawah (Contoh: اَلْكِتَابُ + عَلَى + الرَّفِّ)...</span>`;
+                return;
+            }
+            box.innerHTML = builderTokens.map((tok, idx) => `
+                <button onclick="removeBuilderToken(${idx})"
+                        title="Klik untuk hapus kata ini"
+                        class="arabic-text text-2xl sm:text-3xl font-bold px-3.5 py-1 rounded-xl bg-madrasah-600 hover:bg-rose-500 text-white shadow transition">
+                    ${tok.word}
+                </button>
+            `).join('');
+        }
+
+        function appendWordToInput(word) {
+            speakArabic(word);
+            const inp = document.getElementById('arabic-text-input');
+            inp.value = (inp.value.trim() + ' ' + word).trim();
+            inp.focus();
+        }
+
+        function executeBuilderCommand() {
+            if (builderTokens.length === 0) {
+                showFeedback(false, 'اِخْتَرِ الْكَلِمَاتِ أَوَّلًا!', 'Kalimat Masih Kosong', 'Silakan klik kartu nama benda, kata tempat, dan tujuan terlebih dahulu.');
+                return;
+            }
+            const rawSentence = builderTokens.map(t => t.word).join(' ');
+            processCommandCandidates([rawSentence], 'builder');
+        }
+
+        function executeTypedCommand() {
+            const rawSentence = document.getElementById('arabic-text-input').value.trim();
+            if (!rawSentence) {
+                showFeedback(false, 'اُكْتُبِ الْجُمْلَةَ أَوَّلًا!', 'Teks Perintah Kosong', 'Silakan ucapkan lewat mikrofon atau ketik kalimat perintah bahasa Arab.');
+                return;
+            }
+            processCommandCandidates([rawSentence], 'text');
+        }
+
+        // ---------------------------------------------------------------------
+        // 12. NAVIGASI RUANGAN, MODE INPUT, RESET, MODAL & KAMUS
+        // ---------------------------------------------------------------------
+        function switchRoom(roomKey) {
+            currentRoom = roomKey;
+            highlightedItemId = null;
+            builderTokens = [];
+
+            const btnBelajar = document.getElementById('btn-room-belajar');
+            const btnTamu = document.getElementById('btn-room-tamu');
+
+            if (roomKey === 'belajar') {
+                btnBelajar.className = 'flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-white text-madrasah-900 shadow-md whitespace-nowrap transition';
+                btnTamu.className = 'flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-madrasah-900/40 text-white hover:bg-white/20 whitespace-nowrap transition';
+            } else {
+                btnTamu.className = 'flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-white text-madrasah-900 shadow-md whitespace-nowrap transition';
+                btnBelajar.className = 'flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-madrasah-900/40 text-white hover:bg-white/20 whitespace-nowrap transition';
+            }
+
+            renderRoomSVG();
+            updateRoomProgressUI();
+            renderCommandBanks();
+            showFeedback(
+                true,
+                `هَيَّا نُرَتِّبُ ${roomsData[roomKey].nameArabic}!`,
+                `Selamat Datang di ${roomsData[roomKey].nameIndo}`,
+                'Tekan tombol mikrofon lalu ucapkan nama benda dan tempatnya sesuai Bab 4, atau gunakan tab <strong>Susun Kata (Klik)</strong>!'
+            );
+        }
+
+        function switchInputMode(mode) {
+            currentInputMode = mode;
+            const btnVoice = document.getElementById('tab-mode-voice');
+            const btnBuilder = document.getElementById('tab-mode-builder');
+            const panelVoice = document.getElementById('panel-mode-voice');
+            const panelBuilder = document.getElementById('panel-mode-builder');
+
+            if (mode === 'voice') {
+                btnVoice.className = 'py-2 px-3 rounded-xl font-bold text-xs sm:text-sm bg-madrasah-600 text-white shadow transition flex items-center justify-center gap-1.5';
+                btnBuilder.className = 'py-2 px-3 rounded-xl font-bold text-xs sm:text-sm text-slate-700 hover:bg-white/60 transition flex items-center justify-center gap-1.5';
+                panelVoice.classList.remove('hidden');
+                panelBuilder.classList.add('hidden');
+            } else {
+                btnBuilder.className = 'py-2 px-3 rounded-xl font-bold text-xs sm:text-sm bg-madrasah-600 text-white shadow transition flex items-center justify-center gap-1.5';
+                btnVoice.className = 'py-2 px-3 rounded-xl font-bold text-xs sm:text-sm text-slate-700 hover:bg-white/60 transition flex items-center justify-center gap-1.5';
+                panelBuilder.classList.remove('hidden');
+                panelVoice.classList.add('hidden');
+            }
+        }
+
+        function resetCurrentRoom() {
+            tidyState[currentRoom].clear();
+            highlightedItemId = null;
+            builderTokens = [];
+            clearTypedInput();
+
+            applyAllItemTransforms();
+            updateRoomProgressUI();
+            renderCommandBanks();
+            speakArabic('هَيَّا نَبْدَأُ مِنْ جَدِيْدٍ');
+            showFeedback(
+                true,
+                'هَيَّا نَبْدَأُ مِنْ جَدِيْدٍ!',
+                'Ruangan Diacak Kembali!',
+                'Ayo ulangi latihan merapikan seluruh benda dengan perintah suara atau klik!'
+            );
+        }
+
+        function openCompletionModal() {
+            const room = roomsData[currentRoom];
+            const nextRoom = currentRoom === 'belajar' ? 'tamu' : 'belajar';
+            document.getElementById('completion-title').textContent = `${room.nameIndo} Sudah 100% Rapi!`;
+            document.getElementById('btn-next-room-modal').textContent = `Lanjut ke ${roomsData[nextRoom].nameIndo} ➔`;
+            document.getElementById('completion-modal').classList.remove('hidden');
+        }
+
+        function closeCompletionModal() {
+            document.getElementById('completion-modal').classList.add('hidden');
+        }
+
+        function closeCompletionModalAndSwitch() {
+            closeCompletionModal();
+            const nextRoom = currentRoom === 'belajar' ? 'tamu' : 'belajar';
+            switchRoom(nextRoom);
+        }
+
+        function toggleDictionaryModal() {
+            document.getElementById('dictionary-modal').classList.toggle('hidden');
+        }
+
+        function populateDictionary() {
+            const belajarEntries = [
+                { ar: 'اَلْكِتَابُ', id: 'Buku' },
+                { ar: 'اَلْقَلَمُ', id: 'Pena / Pulpen' },
+                { ar: 'اَلْمِصْبَاحُ', id: 'Lampu' },
+                { ar: 'اَلْكُرْسِيُّ', id: 'Kursi' },
+                { ar: 'اَلْمَكْتَبُ', id: 'Meja' },
+                { ar: 'اَلرَّفُّ', id: 'Rak buku' },
+                { ar: 'اَلْمِقْلَمَةُ', id: 'Tempat pensil' },
+                { ar: 'اَلْحَقِيْبَةُ', id: 'Tas' }
+            ];
+            const tamuEntries = [
+                { ar: 'غُرْفَةُ الِاسْتِقْبَالِ', id: 'Ruang tamu' },
+                { ar: 'غُرْفَةُ الْمُذَاكَرَةِ', id: 'Ruang belajar' },
+                { ar: 'اَلْأَرِيْكَةُ', id: 'Sofa' },
+                { ar: 'اَلْمَكْتَبُ', id: 'Meja' },
+                { ar: 'اَلْكُرْسِيُّ', id: 'Kursi' },
+                { ar: 'اَلْمِصْبَاحُ', id: 'Lampu' },
+                { ar: 'اَلْكِتَابُ', id: 'Buku' },
+                { ar: 'اَلْقَلَمُ', id: 'Pena / Pulpen' }
+            ];
+
+            const renderGrid = (arr) => arr.map(e => `
+                <button onclick="speakArabic('${e.ar}')"
+                        class="p-2.5 rounded-xl border border-slate-200 hover:border-madrasah-500 hover:bg-emerald-50/50 text-left flex items-center justify-between transition">
+                    <div>
+                        <p class="arabic-text text-xl font-bold text-slate-900">${e.ar}</p>
+                        <p class="text-xs text-slate-600 font-semibold">${e.id}</p>
+                    </div>
+                    <i class="fa-solid fa-volume-high text-xs text-madrasah-600"></i>
+                </button>
+            `).join('');
+
+            document.getElementById('dict-belajar-grid').innerHTML = renderGrid(belajarEntries);
+            document.getElementById('dict-tamu-grid').innerHTML = renderGrid(tamuEntries);
+        }
+
+        // ---------------------------------------------------------------------
+        // INISIALISASI HALAMAN
+        // ---------------------------------------------------------------------
+        window.addEventListener('DOMContentLoaded', () => {
+            checkIframeEnvironment();
+            populateDictionary();
+            switchRoom('belajar');
+        });
+    </script>
+</body>
+</html>
