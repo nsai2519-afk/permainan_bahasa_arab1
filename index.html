@@ -288,7 +288,7 @@
                     <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                         <div>
                             <span class="text-[11px] font-extrabold uppercase tracking-wider bg-emerald-100 text-madrasah-800 px-2.5 py-0.5 rounded-full">
-                                Selaras Modul Ajar &amp; PPT Bab 4 ✨
+                                Mode Ramah Anak MI ✨
                             </span>
                             <h2 class="text-lg font-extrabold text-slate-900 mt-1">
                                 Beri Perintah Merapikan Benda!
@@ -317,16 +317,23 @@
                     <div id="panel-mode-voice" class="space-y-4">
                         <!-- Tombol Mikrofon Utama Besar & Ramah Anak -->
                         <div class="bg-gradient-to-br from-amber-50 via-orange-50/70 to-emerald-50 border-2 border-amber-300 rounded-2xl p-4 text-center space-y-3">
-                            <button onclick="startVoiceCommand()" id="btn-voice-rec"
-                                    class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-madrasah-950 font-extrabold text-base sm:text-lg shadow-lg shadow-amber-200/80 flex items-center justify-center gap-3 transition transform active:scale-95">
-                                <span class="w-10 h-10 rounded-full bg-white/90 flex items-center justify-center text-amber-600 shadow-sm">
-                                    <i id="mic-main-icon" class="fa-solid fa-microphone text-xl"></i>
-                                </span>
-                                <div class="text-left">
-                                    <span id="voice-btn-label" class="block leading-tight">Klik &amp; Ucapkan Perintah</span>
-                                    <span id="voice-btn-sub" class="block text-[11px] font-semibold text-amber-950/80">Contoh: "Al-kitābu ‘alar-raffi" atau "Al-miṣbāḥu ‘alal-maktabi"</span>
-                                </div>
-                            </button>
+                            <div class="flex gap-2">
+                                <button onclick="toggleVoiceCommand()" id="btn-voice-rec"
+                                        class="flex-grow py-4 px-4 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-madrasah-950 font-extrabold text-base sm:text-lg shadow-lg shadow-amber-200/80 flex items-center justify-center gap-3 transition transform active:scale-95">
+                                    <span class="w-10 h-10 rounded-full bg-white/90 flex items-center justify-center text-amber-600 shadow-sm shrink-0">
+                                        <i id="mic-main-icon" class="fa-solid fa-microphone text-xl"></i>
+                                    </span>
+                                    <div class="text-left">
+                                        <span id="voice-btn-label" class="block leading-tight">Klik &amp; Ucapkan Perintah</span>
+                                        <span id="voice-btn-sub" class="block text-[11px] font-semibold text-amber-950/80">Contoh: "Al-kitābu ‘alar-raffi" (Boleh pelan &amp; jeda)</span>
+                                    </div>
+                                </button>
+                                <button onclick="stopAndProcessVoice()" id="btn-voice-done"
+                                        class="hidden px-4 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-lg flex flex-col items-center justify-center shrink-0 transition">
+                                    <i class="fa-solid fa-check text-lg mb-0.5"></i>
+                                    <span>Selesai</span>
+                                </button>
+                            </div>
 
                             <!-- Kotak Tangkapan Suara Real-Time (Interim & Final Transcript) -->
                             <div class="bg-white rounded-xl p-3 border border-amber-200 shadow-inner text-right">
@@ -438,8 +445,8 @@
                             <p id="feedback-desc" class="text-xs sm:text-sm text-slate-600 leading-relaxed">
                                 Tekan tombol mikrofon lalu ucapkan kalimat posisi benda sesuai materi Bab 4 (atau gunakan tab <strong>Susun Kata (Klik)</strong> setelah melafalkan).
                             </p>
-                            <div id="feedback-action-area" class="pt-1 hidden">
-                                <!-- Tombol dengarkan contoh jika siswa salah -->
+                            <div id="feedback-action-area" class="pt-2 space-y-2 hidden">
+                                <!-- Tombol dengarkan contoh / konfirmasi cepat jika baru terdengar 1 kata -->
                             </div>
                         </div>
                     </div>
@@ -574,11 +581,11 @@
     </footer>
 
     <!-- ===================================================================== -->
-    <!-- LOGIKA JAVASCRIPT APLIKASI (SELARAS MODUL AJAR & PPT BAB 4)           -->
+    <!-- LOGIKA JAVASCRIPT APLIKASI (EXTRA FLEXIBLE UNTUK PELAFALAN ANAK MI)   -->
     <!-- ===================================================================== -->
     <script>
         // ---------------------------------------------------------------------
-        // 1. BASIS DATA RUANGAN & KATA KUNCI (SELARAS MODUL AJAR & PPT BAB 4)
+        // 1. BASIS DATA RUANGAN & KATA KUNCI (DIPERKAYA VARIASI PELAFALAN ANAK MI)
         // ---------------------------------------------------------------------
         const roomsData = {
             belajar: {
@@ -607,8 +614,8 @@
                         correctCommand: 'اَلْكِتَابُ عَلَى الرَّفِّ',
                         meaningIndo: 'Buku di atas rak',
                         successMsg: 'Buku sudah berpindah rapi ke atas rak buku!',
-                        objectKeywords: ['كتاب', 'الكتاب', 'كتب', 'الكتب'],
-                        locationKeywords: ['رف', 'الرف', 'الرفوف', 'رفوف'],
+                        objectKeywords: ['كتاب', 'الكتاب', 'كتب', 'الكتب', 'كتابه', 'كتابي', 'كتف', 'كيتاب'],
+                        locationKeywords: ['رف', 'الرف', 'الرفوف', 'رفوف', 'رافا', 'رافي', 'راف', 'رب', 'الرب', 'الرسم'],
                         tidyTransform: 'translate(295px, -172px) rotate(0deg)',
                         messyHint: 'Buku tergeletak di lantai! Seharusnya di atas rak buku (عَلَى الرَّفِّ).'
                     },
@@ -622,8 +629,8 @@
                         correctCommand: 'اَلْمِصْبَاحُ عَلَى الْمَكْتَبِ',
                         meaningIndo: 'Lampu di atas meja',
                         successMsg: 'Lampu belajar sudah berdiri tegak di atas meja!',
-                        objectKeywords: ['مصباح', 'المصباح', 'لمبة', 'لمبه'],
-                        locationKeywords: ['مكتب', 'المكتب', 'طاولة', 'طاوله'],
+                        objectKeywords: ['مصباح', 'المصباح', 'مسباح', 'المسباح', 'مصباه', 'مسباه', 'مسپاح', 'مصبح', 'لمبة', 'لمبه'],
+                        locationKeywords: ['مكتب', 'المكتب', 'مكتبي', 'مكتبه', 'مكتف', 'طاولة', 'طاوله'],
                         tidyTransform: 'translate(-20px, -85px) rotate(0deg)',
                         messyHint: 'Lampu belajar miring di lantai! Seharusnya di atas meja belajar (عَلَى الْمَكْتَبِ).'
                     },
@@ -637,8 +644,8 @@
                         correctCommand: 'اَلْقَلَمُ فِي الْمِقْلَمَةِ',
                         meaningIndo: 'Pena di dalam tempat pensil',
                         successMsg: 'Pena sudah tersimpan rapi di dalam tempat pensil!',
-                        objectKeywords: ['قلم', 'القلم', 'اقلام', 'الأقلام'],
-                        locationKeywords: ['مقلمة', 'مقلمه', 'المقلمة', 'المقلمه', 'مكتب', 'المكتب'],
+                        objectKeywords: ['قلم', 'القلم', 'قلمي', 'قلمه', 'كلم', 'الكلم', 'اقلام', 'الأقلام'],
+                        locationKeywords: ['مقلمة', 'مقلمه', 'المقلمة', 'المقلمه', 'مقلمتي', 'مكلمة', 'مكلمه', 'مكلم', 'مكتب', 'المكتب'],
                         tidyTransform: 'translate(132px, -82px) rotate(-75deg)',
                         messyHint: 'Pena terjatuh di lantai! Seharusnya dimasukkan ke dalam tempat pensil (فِي الْمِقْلَمَةِ).'
                     },
@@ -652,8 +659,8 @@
                         correctCommand: 'اَلْكُرْسِيُّ بِجَانِبِ الْمَكْتَبِ',
                         meaningIndo: 'Kursi di samping meja',
                         successMsg: 'Kursi sudah dirapikan tepat di samping meja belajar!',
-                        objectKeywords: ['كرسي', 'الكرسي', 'كراسي'],
-                        locationKeywords: ['مكتب', 'المكتب', 'طاولة', 'طاوله'],
+                        objectKeywords: ['كرسي', 'الكرسي', 'كرسيه', 'كراسي', 'قرس', 'قرسي'],
+                        locationKeywords: ['مكتب', 'المكتب', 'مكتبي', 'مكتبه', 'مكتف', 'طاولة', 'طاوله'],
                         tidyTransform: 'translate(-95px, -12px) rotate(0deg)',
                         messyHint: 'Kursi tergeser jauh ke pinggir! Seharusnya di samping meja belajar (بِجَانِبِ الْمَكْتَبِ).'
                     },
@@ -667,8 +674,8 @@
                         correctCommand: 'اَلْحَقِيْبَةُ بِجَانِبِ الْكُرْسِيِّ',
                         meaningIndo: 'Tas di samping kursi',
                         successMsg: 'Tas sekolah sudah diletakkan rapi di samping kursi!',
-                        objectKeywords: ['حقيبة', 'حقيبه', 'الحقيبة', 'الحقيبه', 'محفظة', 'محفظه'],
-                        locationKeywords: ['كرسي', 'الكرسي', 'كراسي'],
+                        objectKeywords: ['حقيبة', 'حقيبه', 'الحقيبة', 'الحقيبه', 'حقيبتي', 'هقيبه', 'هقيبة', 'حكيبه', 'حكيبة', 'محفظة', 'محفظه'],
+                        locationKeywords: ['كرسي', 'الكرسي', 'كرسيه', 'كراسي', 'قرس', 'قرسي'],
                         tidyTransform: 'translate(250px, -22px) rotate(0deg)',
                         messyHint: 'Tas tergeletak sembarangan di lantai! Seharusnya di samping kursi (بِجَانِبِ الْكُرْسِيِّ).'
                     }
@@ -700,8 +707,8 @@
                         correctCommand: 'اَلْكِتَابُ عَلَى الْمَكْتَبِ',
                         meaningIndo: 'Buku di atas meja',
                         successMsg: 'Buku sudah tertata rapi di atas meja ruang tamu!',
-                        objectKeywords: ['كتاب', 'الكتاب', 'كتب', 'الكتب'],
-                        locationKeywords: ['مكتب', 'المكتب', 'منضدة', 'منضده', 'المنضدة', 'طاولة'],
+                        objectKeywords: ['كتاب', 'الكتاب', 'كتب', 'الكتب', 'كتابه', 'كتابي', 'كتف', 'كيتاب'],
+                        locationKeywords: ['مكتب', 'المكتب', 'مكتبي', 'مكتبه', 'منضدة', 'منضده', 'المنضدة', 'طاولة'],
                         tidyTransform: 'translate(142px, -38px) rotate(0deg)',
                         messyHint: 'Buku tergeletak di lantai! Seharusnya diletakkan di atas meja (عَلَى الْمَكْتَبِ).'
                     },
@@ -715,8 +722,8 @@
                         correctCommand: 'اَلْقَلَمُ عَلَى الْمَكْتَبِ',
                         meaningIndo: 'Pena di atas meja',
                         successMsg: 'Pena sudah diletakkan rapi di atas meja ruang tamu!',
-                        objectKeywords: ['قلم', 'القلم', 'اقلام', 'الأقلام'],
-                        locationKeywords: ['مكتب', 'المكتب', 'منضدة', 'منضده', 'المنضدة', 'طاولة'],
+                        objectKeywords: ['قلم', 'القلم', 'قلمي', 'قلمه', 'كلم', 'الكلم', 'اقلام', 'الأقلام'],
+                        locationKeywords: ['مكتب', 'المكتب', 'مكتبي', 'مكتبه', 'منضدة', 'منضده', 'المنضدة', 'طاولة'],
                         tidyTransform: 'translate(-135px, -32px) rotate(0deg)',
                         messyHint: 'Pena jatuh di lantai! Seharusnya diletakkan di atas meja (عَلَى الْمَكْتَبِ).'
                     },
@@ -730,8 +737,8 @@
                         correctCommand: 'اَلْمِصْبَاحُ بِجَانِبِ الْأَرِيْكَةِ',
                         meaningIndo: 'Lampu di samping sofa',
                         successMsg: 'Lampu berdiri sudah ditempatkan rapi di samping sofa!',
-                        objectKeywords: ['مصباح', 'المصباح', 'لمبة', 'لمبه'],
-                        locationKeywords: ['أريكة', 'اريكة', 'اريكه', 'الأريكة', 'الاريكة', 'الاريكه', 'كنبة'],
+                        objectKeywords: ['مصباح', 'المصباح', 'مسباح', 'المسباح', 'مصباه', 'مسباه', 'لمبة', 'لمبه'],
+                        locationKeywords: ['أريكة', 'اريكة', 'اريكه', 'الأريكة', 'الاريكة', 'الاريكه', 'اريكا', 'الاريكا', 'ريكة', 'ريكه', 'كنبة'],
                         tidyTransform: 'translate(-155px, -48px) rotate(0deg)',
                         messyHint: 'Lampu miring di lantai! Seharusnya berdiri rapi di samping sofa (بِجَانِبِ الْأَرِيْكَةِ).'
                     },
@@ -745,8 +752,8 @@
                         correctCommand: 'اَلْكُرْسِيُّ بِجَانِبِ الْمَكْتَبِ',
                         meaningIndo: 'Kursi di samping meja',
                         successMsg: 'Kursi tamu sudah tersusun rapi di samping meja!',
-                        objectKeywords: ['كرسي', 'الكرسي', 'كراسي'],
-                        locationKeywords: ['مكتب', 'المكتب', 'منضدة', 'المنضدة', 'طاولة'],
+                        objectKeywords: ['كرسي', 'الكرسي', 'كرسيه', 'كراسي', 'قرس', 'قرسي'],
+                        locationKeywords: ['مكتب', 'المكتب', 'مكتبي', 'مكتبه', 'منضدة', 'المنضدة', 'طاولة'],
                         tidyTransform: 'translate(-35px, -18px) rotate(0deg)',
                         messyHint: 'Kursi menghalangi jalan! Seharusnya di samping meja (بِجَانِبِ الْمَكْتَبِ).'
                     },
@@ -760,8 +767,8 @@
                         correctCommand: 'اَلْحَقِيْبَةُ بِجَانِبِ الْأَرِيْكَةِ',
                         meaningIndo: 'Tas di samping sofa',
                         successMsg: 'Tas sudah diletakkan rapi di samping sofa!',
-                        objectKeywords: ['حقيبة', 'حقيبه', 'الحقيبة', 'الحقيبه'],
-                        locationKeywords: ['أريكة', 'اريكة', 'اريكه', 'الأريكة', 'الاريكة', 'الاريكه', 'كنبة'],
+                        objectKeywords: ['حقيبة', 'حقيبه', 'الحقيبة', 'الحقيبه', 'حقيبتي', 'هقيبه', 'هقيبة', 'حكيبه', 'حكيبة'],
+                        locationKeywords: ['أريكة', 'اريكة', 'اريكه', 'الأريكة', 'الاريكة', 'الاريكه', 'اريكا', 'الاريكا', 'ريكة', 'ريكه', 'كنبة'],
                         tidyTransform: 'translate(-165px, -25px) rotate(0deg)',
                         messyHint: 'Tas tergeletak di tengah karpet! Seharusnya di samping sofa (بِجَانِبِ الْأَرِيْكَةِ).'
                     }
@@ -779,6 +786,10 @@
         let totalScore = 0;
         let audioEnabled = true;
         let activeRecognition = null;
+        let isRecording = false;
+        let silenceTimer = null;
+        let collectedCandidates = [];
+        let collectedInterim = '';
 
         const tidyState = {
             belajar: new Set(),
@@ -908,7 +919,7 @@
         }
 
         // ---------------------------------------------------------------------
-        // 5. NORMALISASI TEKS ARAB & FUZZY KEYWORD MATCHER (RAMAH ANAK MI)
+        // 5. NORMALISASI TEKS ARAB & FUZZY PHONETIC MATCHER (RAMAH ANAK MI)
         // ---------------------------------------------------------------------
         function normalizeArabicCore(str) {
             if (!str) return '';
@@ -922,6 +933,22 @@
                 .trim();
         }
 
+        // Menyamakan huruf-huruf yang sering tertukar pada pelafalan anak Indonesia
+        function normalizePhoneticMI(str) {
+            return normalizeArabicCore(str)
+                .replace(/ص/g, 'س')
+                .replace(/ض/g, 'د')
+                .replace(/ط/g, 'ت')
+                .replace(/ظ/g, 'ز')
+                .replace(/ذ/g, 'ز')
+                .replace(/ث/g, 'س')
+                .replace(/ح/g, 'ه')
+                .replace(/خ/g, 'ه')
+                .replace(/ق/g, 'ك')
+                .replace(/ع/g, 'ا')
+                .replace(/غ/g, 'ك');
+        }
+
         function stripAlifLamWords(normalizedStr) {
             return normalizedStr
                 .split(' ')
@@ -929,57 +956,82 @@
                 .join(' ');
         }
 
-        function findMatchedItemInText(candidateText, room) {
-            const normFull = normalizeArabicCore(candidateText);
-            if (!normFull) return null;
-            const normNoAl = stripAlifLamWords(normFull);
+        function keywordMatches(textNorm, textPhon, textNoAl, kw) {
+            const nKw = normalizeArabicCore(kw);
+            const pKw = normalizePhoneticMI(kw);
+            const nKwNoAl = stripAlifLamWords(nKw);
+            const pKwNoAl = stripAlifLamWords(pKw);
+            return (
+                textNorm.includes(nKw) ||
+                textNoAl.includes(nKwNoAl) ||
+                textPhon.includes(pKw) ||
+                stripAlifLamWords(textPhon).includes(pKwNoAl)
+            );
+        }
 
+        // Mencari kecocokan penuh (Benda + Tempat) maupun kecocokan parsial (1 kata)
+        function analyzeTranscriptCandidates(candidates, room) {
             const orderedItems = [
                 ...room.items.filter(i => !tidyState[currentRoom].has(i.id)),
                 ...room.items.filter(i => tidyState[currentRoom].has(i.id))
             ];
 
-            for (const item of orderedItems) {
-                const normExact = normalizeArabicCore(item.correctCommand);
-                if (normFull === normExact || normNoAl === stripAlifLamWords(normExact)) {
-                    return item;
-                }
+            let partialItem = null;
+            let partialType = '';
 
-                const hasObject = item.objectKeywords.some(kw => {
-                    const nKw = normalizeArabicCore(kw);
-                    const nKwNoAl = stripAlifLamWords(nKw);
-                    return normFull.includes(nKw) || normNoAl.includes(nKwNoAl);
-                });
+            for (const cand of candidates) {
+                const normFull = normalizeArabicCore(cand);
+                if (!normFull) continue;
+                const phonFull = normalizePhoneticMI(cand);
+                const normNoAl = stripAlifLamWords(normFull);
 
-                const hasLocation = item.locationKeywords.some(kw => {
-                    const nKw = normalizeArabicCore(kw);
-                    const nKwNoAl = stripAlifLamWords(nKw);
-                    return normFull.includes(nKw) || normNoAl.includes(nKwNoAl);
-                });
+                for (const item of orderedItems) {
+                    const normExact = normalizeArabicCore(item.correctCommand);
+                    if (normFull === normExact || normNoAl === stripAlifLamWords(normExact)) {
+                        return { fullMatch: item, partialMatch: null };
+                    }
 
-                if (hasObject && hasLocation) {
-                    return item;
+                    const hasObject = item.objectKeywords.some(kw => keywordMatches(normFull, phonFull, normNoAl, kw));
+                    const hasLocation = item.locationKeywords.some(kw => keywordMatches(normFull, phonFull, normNoAl, kw));
+
+                    if (hasObject && hasLocation) {
+                        return { fullMatch: item, partialMatch: null };
+                    }
+
+                    // Simpan jika baru terdengar 1 kata saja (untuk dibantu secara ramah)
+                    if (!partialItem && !tidyState[currentRoom].has(item.id)) {
+                        if (hasObject) {
+                            partialItem = item;
+                            partialType = 'object';
+                        } else if (hasLocation) {
+                            partialItem = item;
+                            partialType = 'location';
+                        }
+                    }
                 }
             }
-            return null;
+
+            return { fullMatch: null, partialMatch: partialItem, partialType };
         }
 
         // ---------------------------------------------------------------------
-        // 6. VALIDASI PERINTAH (MENERIMA ARRAY ALTERNATIF SUARA ATAU TEKS)
+        // 6. VALIDASI PERINTAH (DENGAN BANTUAN KONFIRMASI JIKA TERDENGAR 1 KATA)
         // ---------------------------------------------------------------------
+        function completeItemDirectly(itemId) {
+            const room = roomsData[currentRoom];
+            const item = room.items.find(i => i.id === itemId);
+            if (!item) return;
+            processCommandCandidates([item.correctCommand], 'voice');
+        }
+
         function processCommandCandidates(candidates, sourceType = 'text') {
             const room = roomsData[currentRoom];
             const primaryDisplay = candidates[0] || '';
+            const { fullMatch, partialMatch, partialType } = analyzeTranscriptCandidates(candidates, room);
 
-            let matchedItem = null;
-            for (const cand of candidates) {
-                matchedItem = findMatchedItemInText(cand, room);
-                if (matchedItem) break;
-            }
-
-            if (matchedItem) {
-                const alreadyTidy = tidyState[currentRoom].has(matchedItem.id);
-                tidyState[currentRoom].add(matchedItem.id);
+            if (fullMatch) {
+                const alreadyTidy = tidyState[currentRoom].has(fullMatch.id);
+                tidyState[currentRoom].add(fullMatch.id);
                 highlightedItemId = null;
 
                 if (!alreadyTidy) {
@@ -997,27 +1049,45 @@
                 if (tidyState[currentRoom].size === room.items.length) {
                     playSoundEffect('victory');
                     spawnConfetti();
-                    speakArabic(`مُمْتَازٌ! ${matchedItem.correctCommand}. اَلْغُرْفَةُ نَظِيْفَةٌ وَمُرَتَّبَةٌ جِدًّا!`);
+                    speakArabic(`مُمْتَازٌ! ${fullMatch.correctCommand}. اَلْغُرْفَةُ نَظِيْفَةٌ وَمُرَتَّبَةٌ جِدًّا!`);
                     showFeedback(
                         true,
                         'مُمْتَازٌ! اَلْغُرْفَةُ نَظِيْفَةٌ جِدًّا!',
                         `Luar Biasa! ${room.nameIndo} Sudah 100% Rapi!`,
-                        `Perintahmu "${matchedItem.correctCommand}" (${matchedItem.meaningIndo}) tepat sekali! +20 Poin.`,
+                        `Perintahmu "${fullMatch.correctCommand}" (${fullMatch.meaningIndo}) tepat sekali! +20 Poin.`,
                         null
                     );
                     setTimeout(() => openCompletionModal(), 950);
                 } else {
                     playSoundEffect('success');
                     spawnConfetti();
-                    speakArabic(`مُمْتَازٌ! أَحْسَنْتَ! ${matchedItem.correctCommand}`);
+                    speakArabic(`مُمْتَازٌ! أَحْسَنْتَ! ${fullMatch.correctCommand}`);
                     showFeedback(
                         true,
                         'مُمْتَازٌ! أَحْسَنْتَ!',
                         alreadyTidy ? 'Benar! Benda Ini Sudah Rapi!' : 'MasyaAllah, Hebat! Perintahmu Tepat! (+20 Poin)',
-                        `${matchedItem.successMsg} (${matchedItem.correctCommand} = ${matchedItem.meaningIndo}).`,
+                        `${fullMatch.successMsg} (${fullMatch.correctCommand} = ${fullMatch.meaningIndo}).`,
                         null
                     );
                 }
+            } else if (partialMatch && sourceType === 'voice') {
+                // Siswa MI sudah melafalkan 1 kata dengan benar, beri semangat & tombol konfirmasi!
+                playSoundEffect('success');
+                highlightedItemId = partialMatch.id;
+                applyAllItemTransforms();
+
+                const detectedLabel = partialType === 'object'
+                    ? `nama bendanya (<strong>${partialMatch.nounArabic}</strong> / ${partialMatch.nounIndo})`
+                    : `tempatnya (<strong>${partialMatch.targetArabic}</strong>)`;
+
+                showFeedback(
+                    false,
+                    'أَحْسَنْتَ! كَمِّلِ الْجُمْلَةَ!',
+                    `Bagus! Terdengar ${partialType === 'object' ? partialMatch.nounIndo : 'Tempatnya'}!`,
+                    `Mikrofon menangkap: "<strong>${primaryDisplay}</strong>" (${detectedLabel}). Ayo ucapkan lengkapnya: <span class="arabic-text text-xl font-bold text-madrasah-800">${partialMatch.correctCommand}</span> atau klik tombol di bawah jika kamu sudah mengucapkannya:`,
+                    partialMatch,
+                    true
+                );
             } else {
                 playSoundEffect('error');
                 const panel = document.getElementById('command-panel');
@@ -1036,13 +1106,14 @@
                     false,
                     'حَاوِلْ مَرَّةً أُخْرَى!',
                     'Belum Tepat, Ayo Coba Lagi!',
-                    `${heardInfo}Pastikan kamu menyebut <strong>nama benda</strong> dan <strong>tempatnya</strong> dengan jelas ya (atau gunakan tab <strong>Susun Kata (Klik)</strong>)!`,
-                    nextMessy
+                    `${heardInfo}Ucapkan pelan-pelan <strong>nama benda</strong> dan <strong>tempatnya</strong> (atau gunakan tab <strong>Susun Kata (Klik)</strong>)!`,
+                    nextMessy,
+                    false
                 );
             }
         }
 
-        function showFeedback(isSuccess, arabicHeadline, title, descHtml, hintItem = null) {
+        function showFeedback(isSuccess, arabicHeadline, title, descHtml, hintItem = null, allowQuickConfirm = false) {
             const card = document.getElementById('feedback-card');
             const emoji = document.getElementById('feedback-emoji');
             const arEl = document.getElementById('feedback-arabic');
@@ -1056,15 +1127,27 @@
                 arEl.className = 'arabic-text text-2xl sm:text-3xl font-bold text-madrasah-800';
                 actionArea.classList.add('hidden');
             } else {
-                card.className = 'bg-gradient-to-br from-rose-50 to-amber-50 rounded-3xl p-5 border-2 border-rose-300 shadow-md transition-all';
-                emoji.textContent = '💪';
-                arEl.className = 'arabic-text text-2xl sm:text-3xl font-bold text-rose-700';
+                card.className = allowQuickConfirm
+                    ? 'bg-gradient-to-br from-amber-50 to-emerald-50 rounded-3xl p-5 border-2 border-amber-400 shadow-md transition-all'
+                    : 'bg-gradient-to-br from-rose-50 to-amber-50 rounded-3xl p-5 border-2 border-rose-300 shadow-md transition-all';
+                emoji.textContent = allowQuickConfirm ? '👏' : '💪';
+                arEl.className = allowQuickConfirm
+                    ? 'arabic-text text-2xl sm:text-3xl font-bold text-amber-800'
+                    : 'arabic-text text-2xl sm:text-3xl font-bold text-rose-700';
 
                 if (hintItem) {
                     actionArea.classList.remove('hidden');
+                    const confirmBtnHtml = allowQuickConfirm ? `
+                        <button onclick="completeItemDirectly('${hintItem.id}')"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-madrasah-600 hover:bg-madrasah-700 text-white font-extrabold text-xs shadow flex items-center justify-center gap-2 transition">
+                            <span>✅ Sudah Saya Ucapkan Lengkap! Rapikan ${hintItem.nounIndo}</span>
+                        </button>
+                    ` : '';
+
                     actionArea.innerHTML = `
+                        ${confirmBtnHtml}
                         <button onclick="speakArabic('${hintItem.correctCommand}')"
-                                class="mt-1 px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-madrasah-950 font-extrabold text-xs shadow-sm flex items-center gap-2 transition">
+                                class="w-full px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-madrasah-950 font-extrabold text-xs shadow-sm flex items-center justify-center gap-2 transition">
                             <i class="fa-solid fa-volume-high"></i>
                             <span>Dengarkan Contoh (${hintItem.nounIndo}): <span class="arabic-text text-base">${hintItem.correctCommand}</span></span>
                         </button>
@@ -1080,8 +1163,24 @@
         }
 
         // ---------------------------------------------------------------------
-        // 7. VOICE RECOGNITION RAMAH SISWA MI (INTERIM + 5 ALTERNATIVES)
+        // 7. VOICE RECOGNITION EXTRA FLEKSIBEL UNTUK ANAK MI
+        //    (CONTINUOUS + AUTO-STOP JEDA 3.5 DETIK + TOMBOL SELESAI MANUAL)
         // ---------------------------------------------------------------------
+        function toggleVoiceCommand() {
+            if (isRecording) {
+                stopAndProcessVoice();
+            } else {
+                startVoiceCommand();
+            }
+        }
+
+        function stopAndProcessVoice() {
+            clearTimeout(silenceTimer);
+            if (activeRecognition && isRecording) {
+                try { activeRecognition.stop(); } catch (e) {}
+            }
+        }
+
         function startVoiceCommand() {
             const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
             if (!SpeechRecognition) {
@@ -1095,17 +1194,18 @@
             }
 
             if (activeRecognition) {
-                try { activeRecognition.stop(); } catch (e) {}
+                try { activeRecognition.abort(); } catch (e) {}
             }
 
             const recognition = new SpeechRecognition();
             activeRecognition = recognition;
             recognition.lang = 'ar-SA';
             recognition.interimResults = true;
-            recognition.continuous = false;
+            recognition.continuous = true;
             recognition.maxAlternatives = 5;
 
             const btn = document.getElementById('btn-voice-rec');
+            const btnDone = document.getElementById('btn-voice-done');
             const label = document.getElementById('voice-btn-label');
             const sub = document.getElementById('voice-btn-sub');
             const dot = document.getElementById('live-status-dot');
@@ -1113,13 +1213,26 @@
             const waveBars = document.getElementById('mic-wave-bars');
             const transcriptEl = document.getElementById('live-transcript-display');
 
-            let finalCandidates = [];
-            let latestInterim = '';
+            collectedCandidates = [];
+            collectedInterim = '';
+            let combinedFinalText = '';
+
+            const resetSilenceTimer = () => {
+                clearTimeout(silenceTimer);
+                // Beri jeda 3.2 detik setelah anak selesai bicara agar tidak terputus di tengah kalimat
+                silenceTimer = setTimeout(() => {
+                    if (isRecording) {
+                        stopAndProcessVoice();
+                    }
+                }, 3200);
+            };
 
             recognition.onstart = () => {
-                btn.className = 'w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-rose-500 to-rose-600 text-white font-extrabold text-base sm:text-lg shadow-lg flex items-center justify-center gap-3 transition';
+                isRecording = true;
+                btn.className = 'flex-grow py-4 px-4 rounded-2xl bg-gradient-to-r from-rose-500 to-rose-600 text-white font-extrabold text-base sm:text-lg shadow-lg flex items-center justify-center gap-3 transition';
+                btnDone.classList.remove('hidden');
                 label.textContent = 'Mendengarkan... Silakan Bicara!';
-                sub.textContent = 'Dekatkan mikrofon & ucapkan nama benda + tempatnya';
+                sub.textContent = 'Ucapkan pelan-pelan, lalu klik "Selesai" atau tunggu 3 detik';
                 sub.className = 'block text-[11px] font-semibold text-rose-100';
 
                 dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping';
@@ -1129,58 +1242,77 @@
 
                 transcriptEl.className = 'arabic-text text-xl sm:text-2xl font-bold text-rose-600 min-h-[36px]';
                 transcriptEl.textContent = '...';
+
+                // Batas maksimal rekam 10 detik
+                clearTimeout(silenceTimer);
+                silenceTimer = setTimeout(() => {
+                    if (isRecording) stopAndProcessVoice();
+                }, 10000);
             };
 
             recognition.onresult = (event) => {
                 let interimStr = '';
-                finalCandidates = [];
+                let latestAlts = [];
 
                 for (let i = event.resultIndex; i < event.results.length; i++) {
                     const res = event.results[i];
                     if (res.isFinal) {
+                        const mainSeg = res[0].transcript.trim();
+                        combinedFinalText = (combinedFinalText + ' ' + mainSeg).trim();
                         for (let alt = 0; alt < res.length; alt++) {
-                            finalCandidates.push(res[alt].transcript.trim());
+                            latestAlts.push((combinedFinalText + ' ' + res[alt].transcript.trim()).trim());
+                            latestAlts.push(res[alt].transcript.trim());
                         }
                     } else {
                         interimStr += res[0].transcript;
                     }
                 }
 
-                if (interimStr) {
-                    latestInterim = interimStr.trim();
-                    transcriptEl.className = 'arabic-text text-xl sm:text-2xl font-bold text-amber-700 min-h-[36px]';
-                    transcriptEl.textContent = latestInterim;
+                if (latestAlts.length > 0) {
+                    collectedCandidates = [combinedFinalText, ...latestAlts];
                 }
 
-                if (finalCandidates.length > 0) {
+                const displayLive = (combinedFinalText + ' ' + interimStr).trim();
+                if (displayLive) {
+                    collectedInterim = displayLive;
                     transcriptEl.className = 'arabic-text text-2xl sm:text-3xl font-bold text-madrasah-800 min-h-[36px]';
-                    transcriptEl.textContent = finalCandidates[0];
-                    document.getElementById('arabic-text-input').value = finalCandidates[0];
+                    transcriptEl.textContent = displayLive;
+                    document.getElementById('arabic-text-input').value = displayLive;
                 }
+
+                resetSilenceTimer();
             };
 
             recognition.onerror = (event) => {
+                clearTimeout(silenceTimer);
+                isRecording = false;
+                if (event.error === 'aborted') return;
+
                 let titleErr = 'Suara Belum Terdengar';
                 let msgErr = 'Coba dekatkan mulut ke mikrofon dan ucapkan lebih jelas, atau gunakan tab <strong>Susun Kata (Klik)</strong>!';
 
                 if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
                     titleErr = 'Izin Mikrofon Diblokir';
-                    msgErr = 'Klik ikon gembok di bilah alamat browser lalu pilih <strong>Izinkan Mikrofon</strong>, atau klik <strong>Buka di Tab Penuh</strong>.';
+                    msgErr = 'Klik ikon gembok di bilah alamat browser lalu pilih <strong>Izinkan Mikrofon</strong>.';
                 } else if (event.error === 'network') {
                     titleErr = 'Koneksi Internet Diperlukan';
                     msgErr = 'Pengenalan suara memerlukan koneksi internet. Kamu tetap bisa memakai kotak ketik atau tab <strong>Susun Kata (Klik)</strong>!';
                 } else if (event.error === 'no-speech') {
                     titleErr = 'Tidak Ada Suara Terdeteksi';
-                    msgErr = 'Mikrofon tidak menangkap suara. Klik tombol mikrofon lagi lalu langsung ucapkan perintahnya.';
+                    msgErr = 'Mikrofon tidak menangkap suara. Klik tombol mikrofon lagi lalu ucapkan dengan suara lantang.';
                 }
 
                 showFeedback(false, 'حَاوِلْ مَرَّةً أُخْرَى', titleErr, msgErr);
             };
 
             recognition.onend = () => {
-                btn.className = 'w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-madrasah-950 font-extrabold text-base sm:text-lg shadow-lg shadow-amber-200/80 flex items-center justify-center gap-3 transition transform active:scale-95';
+                clearTimeout(silenceTimer);
+                isRecording = false;
+
+                btn.className = 'flex-grow py-4 px-4 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-madrasah-950 font-extrabold text-base sm:text-lg shadow-lg shadow-amber-200/80 flex items-center justify-center gap-3 transition transform active:scale-95';
+                btnDone.classList.add('hidden');
                 label.textContent = 'Klik & Ucapkan Perintah';
-                sub.textContent = 'Contoh: "Al-kitābu ‘alar-raffi" atau "Al-miṣbāḥu ‘alal-maktabi"';
+                sub.textContent = 'Contoh: "Al-kitābu ‘alar-raffi" (Boleh pelan & jeda)';
                 sub.className = 'block text-[11px] font-semibold text-amber-950/80';
 
                 dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
@@ -1188,16 +1320,16 @@
                 waveBars.classList.add('hidden');
                 waveBars.classList.remove('flex');
 
-                if (finalCandidates.length > 0) {
-                    processCommandCandidates(finalCandidates, 'voice');
-                } else if (latestInterim) {
-                    processCommandCandidates([latestInterim], 'voice');
+                const allToCheck = [...new Set([...collectedCandidates, collectedInterim].filter(Boolean))];
+                if (allToCheck.length > 0) {
+                    processCommandCandidates(allToCheck, 'voice');
                 }
             };
 
             try {
                 recognition.start();
             } catch (e) {
+                isRecording = false;
                 showFeedback(false, 'عَفْوًا!', 'Mikrofon Sedang Sibuk', 'Tunggu sebentar lalu klik kembali tombol mikrofon.');
             }
         }
@@ -1278,7 +1410,7 @@
                         </g>
                     </g>
 
-                    <!-- 4. KURSI (اَلْكُرْسِيُّ) - Awalnya bergeser jauh di kanan bawah -->
+                    <!-- 4. KURSI (اَلْكُرْسِيُّ) -->
                     <g id="svg-item-kursi" class="movable-item" onclick="inspectRoomItem('kursi')">
                         <g transform="translate(415, 222)">
                             <rect x="0" y="0" width="12" height="55" rx="4" fill="#047857"/>
